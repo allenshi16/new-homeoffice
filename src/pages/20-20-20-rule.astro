@@ -1,0 +1,388 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { faqJsonLd } from '../lib/faq';
+import { SITE } from '../lib/site';
+
+const title = '20-20-20 Rule: How It Works and How to Do It';
+const description =
+  'Every 20 minutes, look 20 feet away for 20 seconds. Where the rule came from, what the research actually shows, how to do it properly, and what it will not fix.';
+const published = '2026-11-14';
+
+const faqs = [
+  {
+    q: 'Does the 20-20-20 rule prevent or reverse short-sightedness?',
+    a: 'No. Jeffrey Anshel, the optometrist who coined the rule, has explicitly said it cannot stop or reverse myopia progression. It targets comfort symptoms — dryness, irritation, tired eyes — not the shape of the eye. If you are worried about a changing prescription, that is a conversation with an eye care professional.',
+  },
+  {
+    q: 'Is 20 seconds really enough?',
+    a: 'It is the minimum that makes sense. Accommodation — the focusing effort your eye makes for near work — takes roughly that long to release, so a two-second glance at the wall does very little. Longer is fine and probably better; 20 seconds is the floor, not the target.',
+  },
+  {
+    q: 'Do I need blue light glasses to make it work?',
+    a: 'No. The American Academy of Ophthalmology states there is no evidence that blue light from digital devices damages the eye, and it does not recommend blue-light-blocking glasses for computer eye strain. The strain comes from how you use the screen — sustained near focus, reduced blinking, glare — not from the colour of the light.',
+  },
+  {
+    q: 'What if my room is too small to look 20 feet away?',
+    a: 'Use the farthest point you have: a window, a doorway into another room, the opposite corner. The mechanism is a change of focal distance, so more distance is better, but a genuine shift away from the screen still beats continuing to stare at it. If you can, stand up and walk to a window — that also gives your neck and back a break.',
+  },
+  {
+    q: 'Does it work for phones and tablets?',
+    a: 'The principle is the same, and phones are usually held closer than a monitor, so the focusing demand is higher. The practical difficulty is that a phone is portable and the habit is less anchored to a desk. A timer you actually notice matters more than the interval you pick.',
+  },
+  {
+    q: 'How is this different from the Pomodoro Technique?',
+    a: 'Pomodoro (25 minutes of work, 5 minutes off) is a productivity system aimed at task initiation and procrastination. 20-20-20 is a visual-health reminder with a break so short you never leave your desk. They are compatible: you can run 20-20-20 inside a Pomodoro block.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'The 20-20-20 Rule: How It Works and How to Do It',
+    description,
+    datePublished: published,
+    dateModified: published,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE.origin}/20-20-20-rule` },
+    about: { '@type': 'MedicalCondition', name: 'Digital eye strain' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: '20-20-20 Rule', item: `${SITE.origin}/20-20-20-rule` },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/20-20-20-rule"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">20-20-20 Rule</li>
+      </ol>
+    </nav>
+
+    <article class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        The 20-20-20 Rule
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        A one-line habit for screen-heavy work: every 20 minutes, look at something 20 feet away for
+        20 seconds. Here is where the number came from, what the evidence actually supports, and how
+        to do it so it counts.
+      </p>
+      <p class="mt-4 text-sm text-muted">
+        Updated <time datetime={published}>14 November 2026</time> &middot; 9 min read
+      </p>
+
+      <div class="card mt-8 p-5 sm:p-6 border-l-4" style="border-left-color: var(--accent)">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">The rule in one line</p>
+        <p class="mt-2 text-lg font-semibold leading-relaxed">
+          Every <span class="text-accent">20 minutes</span> of screen work, look at something at least <span class="text-accent">20 feet</span> (about 6 metres) away for at least <span class="text-accent">20 seconds</span>.
+        </p>
+        <p class="mt-3 text-sm text-muted leading-relaxed">
+          That is the whole thing. The rest of this page is about doing it correctly and knowing its
+          limits. <a href="/" class="text-accent underline underline-offset-2">Use the free timer</a> if you want the reminding handled for you.
+        </p>
+      </div>
+
+      <div class="prose mt-10">
+        <h2 id="why">Why looking away helps</h2>
+        <p>
+          Two things happen when you focus on a screen for a long stretch, and neither is about the
+          screen emitting anything harmful.
+        </p>
+        <p>
+          <strong>Your focusing muscle stays contracted.</strong> To see something close, the ciliary
+          muscle inside your eye changes the shape of the lens — a process called accommodation.
+          Hold that contraction for hours and it behaves like any other held muscle: it gets tired.
+          Looking at a distant object lets it release. That is why the distance matters and why
+          glancing at your phone does not count.
+        </p>
+        <p>
+          <strong>You stop blinking properly.</strong> Blinking spreads the tear film across the
+          cornea. During concentrated screen work, blink rate drops sharply and many blinks become
+          incomplete — the upper lid does not fully close — so the surface dries out even when you
+          are technically blinking. The result is the gritty, burning, watery feeling most people
+          describe as tired eyes. A break is an opportunity to blink fully and slowly a few times.
+        </p>
+        <p>
+          The American Academy of Ophthalmology's guidance on <a href="https://www.aao.org/eye-health/tips-prevention/computer-usage" rel="noopener">computers, digital devices and eye strain</a> leans on exactly these two mechanisms: make a conscious effort to blink, sit about an arm's
+          length from the screen, gaze slightly downward, and match screen brightness to the room.
+        </p>
+
+        <h2 id="origin">Where the rule came from</h2>
+        <p>
+          This is the part most articles skip, and it matters for how much weight you put on the
+          number.
+        </p>
+        <p>
+          The rule was coined around <strong>1991 by Jeffrey Anshel, OD</strong>, a California
+          optometrist, while he was lecturing on relieving computer vision stress and writing his
+          book <em>Visual Ergonomics in the Workplace</em> (published 1998). Before it, the standard
+          advice was a 15-minute break every two hours. Anshel's patients were reporting headaches
+          and focusing problems well inside two hours, so the interval was clearly too long.
+        </p>
+        <p>
+          He packaged it as the third of his <strong>"3Bs": Blink, Breathe, Break</strong>. 20-20-20
+          is the "Break" instruction made specific enough to follow.
+        </p>
+        <p>
+          You will see it written both as the 20-20-20 rule and as the 20 20 20 rule. They are the
+          same habit; the spaced form is simply how most people type it into a search box.
+        </p>
+        <p>
+          The important detail: <strong>the numbers were borrowed, not derived.</strong> Anshel took
+          research showing that shorter, more frequent breaks help with musculoskeletal disorders
+          and mapped that pattern onto the visual system. It was a reasonable inference from
+          ergonomics, not a finding from vision science.
+        </p>
+        <p>
+          We know this because optometrist Brian Chou, OD went looking for the origin and traced it
+          through the California Optometric Association to Anshel himself, who confirmed it. Chou
+          published the investigation in <em>Optometry Times</em> in February 2018, and noted that at
+          that point <a href="https://www.optometrytimes.com/view/deconstructing-20-20-20-rule-digital-eye-strain" rel="noopener">"no peer-reviewed studies to date have validated, let alone evaluated this technique."</a>
+        </p>
+        <p>
+          A rule can be sensible and widely recommended without having been tested. For about 27
+          years, this one was.
+        </p>
+
+        <h2 id="evidence">What the research actually shows</h2>
+        <p>
+          The most direct test so far is <a href="https://pubmed.ncbi.nlm.nih.gov/35963776/" rel="noopener">Talens-Estarelles et al., <em>Contact Lens and Anterior Eye</em> 2023;46(2):101744</a>,
+          run from Aston University with the University of Valencia. It is worth reading carefully
+          rather than summarising as "science proves it works".
+        </p>
+        <p>
+          The researchers enrolled <strong>29 computer users</strong> who already had eye strain.
+          Instead of asking people to remember the rule, they installed reminder software that used
+          the laptop's webcam to check gaze direction every 10 seconds. After 20 minutes of screen
+          work it demanded a 20-second look at a distant target, and <strong>the prompt could not be dismissed until the break was actually taken</strong>.
+          Symptoms were measured before the two-week reminder period, after it, and again a week
+          after the software was removed.
+        </p>
+        <p>What improved:</p>
+        <ul>
+          <li>Dryness, light sensitivity and ocular discomfort scores went down significantly.</li>
+          <li>Blink count went up; sustained gaze duration went down.</li>
+        </ul>
+        <p>What did not:</p>
+        <ul>
+          <li>
+            <strong>Binocular vision measures showed no significant change.</strong> Two weeks of
+            breaks was not enough to move how the eyes work together.
+          </li>
+          <li>
+            <strong>Symptoms rebounded once the reminders stopped.</strong> The benefit tracked the
+            behaviour, not a lasting change.
+          </li>
+        </ul>
+        <p>
+          So: a small, short study, with an enforcement mechanism most people will not replicate,
+          showing real symptom relief that disappears when you stop. That is a genuinely useful
+          result — and it is a long way from "proven treatment".
+        </p>
+        <p>
+          Two more honest notes. Anshel himself has said the rule <strong>cannot stop or reverse myopia progression</strong>. And the American Academy of
+          Ophthalmology's computer eye strain page does not mention 20-20-20 at all, while <a href="https://www.mayoclinic.org/diseases-conditions/eyestrain/diagnosis-treatment/drc-20372403" rel="noopener">Mayo Clinic's eyestrain guidance</a> does recommend it. Professional bodies differ, which is another sign this is a practical
+          heuristic rather than a clinical protocol.
+        </p>
+
+        <div class="card p-5 my-8" style="background-color: var(--surface-2)">
+          <p class="text-sm leading-relaxed">
+            <strong>Bottom line:</strong> 20-20-20 is a free, low-risk reminder with modest evidence
+            that it relieves dry-eye and discomfort symptoms when you actually do it. It is not a
+            treatment, not a myopia-control strategy, and not a substitute for an eye exam or a
+            decent desk setup.
+          </p>
+        </div>
+
+        <h2 id="how">How to do it so it counts</h2>
+        <ol>
+          <li>
+            <strong>Set a 20-minute interval.</strong> Use a timer rather than your memory. The
+            study that found a benefit had to force compliance; assume you will forget otherwise.
+          </li>
+          <li>
+            <strong>Find a genuinely distant target.</strong> Out of a window, down a corridor, at
+            the far wall of a large room. Six metres is the point — beyond that, accommodation is
+            essentially relaxed.
+          </li>
+          <li>
+            <strong>Hold it for at least 20 seconds.</strong> Let your gaze wander over the distant
+            scene rather than fixing on one spot.
+          </li>
+          <li>
+            <strong>Blink fully and slowly, several times.</strong> Close the lids completely. This
+            is the part that addresses dryness, and it is easy to skip.
+          </li>
+          <li>
+            <strong>Do not watch a countdown on the screen.</strong> A 20-20-20 break spent staring
+            at a timer is not a break. Look away; the timer can beep when it is over.
+          </li>
+        </ol>
+        <p>Things that do not count as the "20 feet" part:</p>
+        <ul>
+          <li>Your phone at arm's length — that is still near work.</li>
+          <li>A second monitor next to the first.</li>
+          <li>Closing your eyes. Restful, but it does not change focal distance.</li>
+          <li>A wall two metres away. Better than the screen, not equivalent to six.</li>
+        </ul>
+
+        <h2 id="stick">Making it stick</h2>
+        <p>
+          The failure mode is not ignorance, it is adherence. Everyone knows they should look up;
+          almost nobody does it during a deadline. Two things help:
+        </p>
+        <ul>
+          <li>
+            <strong>Externalise the reminder.</strong> A timer that makes a sound you cannot ignore
+            beats an intention. Our <a href="/">20-20-20 timer</a> runs in a browser tab with a full-screen reminder and a
+            chime; the <a href="/tools/break-timer">break timer</a> adds longer intervals and daily
+            counts if you want to see whether you are actually taking them.
+          </li>
+          <li>
+            <strong>Attach it to something you already do.</strong> End of a task, sending an email,
+            finishing a meeting. Habit stacking survives busy days better than a clock does.
+          </li>
+        </ul>
+        <p>
+          Expect the benefit to fade if you stop — that is what the 2023 study found. This is a
+          maintenance habit, not a course of treatment.
+        </p>
+
+        <h2 id="limits">What the rule will not fix</h2>
+        <p>
+          If you do 20-20-20 faithfully and your eyes still hurt most days, the rule is not the
+          problem. These are, roughly in order of how often they are the real cause:
+        </p>
+        <ul>
+          <li>
+            <strong>An uncorrected or outdated prescription.</strong> Even small amounts of
+            uncorrected astigmatism or the onset of presbyopia make near work disproportionately
+            tiring. No break schedule compensates for it.
+          </li>
+          <li>
+            <strong>Monitor position.</strong> Too close, or too high. The AAO suggests about 25
+            inches — roughly arm's length — with your gaze angled slightly downward, which also
+            means your lids cover more of the eye and less tear film evaporates.
+          </li>
+          <li>
+            <strong>Glare and bad lighting.</strong> A window behind you reflects in the screen; a
+            window in front of you makes you squint. Overhead lighting that is far brighter than
+            your screen forces constant adaptation. Our <a href="/color-temperature-chart">color temperature chart</a> covers picking light
+            that matches the time of day.
+          </li>
+          <li>
+            <strong>Dry eye disease.</strong> If the tear film is genuinely deficient, breaks help at
+            the margin but you may need lubricating drops or treatment.
+          </li>
+          <li>
+            <strong>Text that is too small.</strong> Increase it. Squinting is a focusing problem you
+            can solve in one settings change.
+          </li>
+        </ul>
+
+        <h2 id="compare">20-20-20 versus other break schedules</h2>
+        <p>
+          These solve different problems. Short visual resets and longer physical breaks are not
+          interchangeable, and running both is usually better than picking one.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Schedule</th>
+              <th scope="col">Targets</th>
+              <th scope="col">Trade-off</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>20-20-20</strong></td>
+              <td>Eye focusing fatigue, dryness</td>
+              <td>Frequent enough to interrupt flow, but each break is trivial</td>
+            </tr>
+            <tr>
+              <td><strong>30 / 5</strong></td>
+              <td>Neck, back, circulation</td>
+              <td>Long enough to stand and walk; eyes get fewer resets</td>
+            </tr>
+            <tr>
+              <td><strong>50 / 10</strong></td>
+              <td>Deep work plus a real reset</td>
+              <td>Needs a calendar that protects the hour</td>
+            </tr>
+            <tr>
+              <td><strong>Pomodoro 25 / 5</strong></td>
+              <td>Task initiation, procrastination</td>
+              <td>A productivity system, not a visual-health protocol</td>
+            </tr>
+            <tr>
+              <td><strong>15 min every 2 hours</strong></td>
+              <td>The pre-1991 default</td>
+              <td>Too infrequent — symptoms arrive long before the break</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="doctor">When to see an eye care professional</h2>
+        <p>
+          Book an exam if you have eye pain or headaches most days, if symptoms persist after a
+          couple of weeks of consistent breaks and a corrected setup, or if you notice blur, double
+          vision, or trouble refocusing. Sudden vision loss, a shower of new floaters, or flashes of
+          light are urgent — seek same-day care rather than adjusting your timer.
+        </p>
+        <p>
+          <em>This page is general wellness information, not medical advice, and does not replace
+          an examination by a qualified professional.</em>
+        </p>
+
+        <h2 id="sources">Sources</h2>
+        <ul>
+          <li>
+            Chou B. <a href="https://www.optometrytimes.com/view/deconstructing-20-20-20-rule-digital-eye-strain" rel="noopener">"Deconstructing the 20-20-20 Rule for digital eye strain."</a> <em>Optometry Times</em>, 22 February 2018. Origin of the rule, the 3Bs, and the state of
+            evidence at that time.
+          </li>
+          <li>
+            Talens-Estarelles C, Cerviño A, García-Lázaro S, Fogelton A, Sheppard A, Wolffsohn JS. <a href="https://pubmed.ncbi.nlm.nih.gov/35963776/" rel="noopener">"The effects of breaks on digital eye strain, dry eye and binocular vision: Testing the 20-20-20 rule."</a> <em>Contact Lens and Anterior Eye</em>. 2023;46(2):101744. PMID 35963776.
+          </li>
+          <li>
+            American Academy of Ophthalmology. <a href="https://www.aao.org/eye-health/tips-prevention/computer-usage" rel="noopener">"Computers, Digital Devices, and Eye Strain."</a> Blinking, viewing distance, gaze angle and brightness matching.
+          </li>
+          <li>
+            Mayo Clinic. <a href="https://www.mayoclinic.org/diseases-conditions/eyestrain/diagnosis-treatment/drc-20372403" rel="noopener">"Eyestrain — Diagnosis and treatment."</a> Recommends the 20-20-20 rule alongside lighting and glare changes.
+          </li>
+        </ul>
+      </div>
+
+      <div class="mt-12 card p-6 sm:p-7">
+        <p class="text-lg font-semibold tracking-tight">Stop trying to remember</p>
+        <p class="mt-2 text-muted leading-relaxed">
+          The timer does the remembering. One button, no account, nothing uploaded.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="/" class="btn btn-primary">Start the 20-20-20 timer</a>
+          <a href="/tools/break-timer" class="btn btn-ghost">Longer intervals</a>
+        </div>
+      </div>
+
+      <Faq items={faqs} />
+    </article>
+  </div>
+</Base>

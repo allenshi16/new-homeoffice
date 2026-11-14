@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+
+const title = 'Page Not Found';
+const description = 'That page does not exist on HomeOffice Tools. Here is everything we do have.';
+
+const links = [
+  { href: '/', label: '20-20-20 Timer', note: 'One button, free, no sign-up.' },
+  { href: '/20-20-20-rule', label: 'The 20-20-20 Rule', note: 'Where it came from and what the evidence shows.' },
+  { href: '/tools/break-timer', label: 'Break Timer', note: '20-20-20, 30/5, 50/10, Pomodoro, custom.' },
+  { href: '/color-temperature-chart', label: 'Color Temperature Chart', note: '2200K to 6500K, with a room picker.' },
+];
+---
+
+<Base title={title} description={description} path="/404" noindex={true}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-16 sm:pt-24 pb-8">
+    <div class="max-w-content">
+      <p class="tnum text-sm font-semibold uppercase tracking-[0.18em] text-muted">Error 404</p>
+      <h1 class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight">
+        This page does not exist
+      </h1>
+      <p class="mt-4 text-lg text-muted leading-relaxed">
+        The address may be mistyped, or it may be an old page from a previous version of this site.
+        We rebuilt HomeOffice Tools around a small set of free tools, and most of the old pages were
+        removed rather than redirected.
+      </p>
+
+      <div class="mt-9 grid gap-4 sm:grid-cols-2">
+        {
+          links.map((link) => (
+            <a href={link.href} class="card p-5 hover:border-accent transition-colors block">
+              <p class="font-semibold">{link.label}</p>
+              <p class="mt-1.5 text-sm text-muted leading-relaxed">{link.note}</p>
+            </a>
+          ))
+        }
+      </div>
+
+      <p class="mt-9 text-sm text-muted">
+        Looking for something we removed? <a href="/contact" class="text-accent underline underline-offset-2">Tell us</a>— if there is real demand for it, that is useful to know.
+      </p>
+    </div>
+  </div>
+</Base>

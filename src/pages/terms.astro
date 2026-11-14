@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+
+const title = 'Terms of Use';
+const description =
+  'Terms for using HomeOffice Tools: free browser utilities provided as-is, wellness information not medical advice, acceptable use and liability limits.';
+const updated = '2026-11-14';
+---
+
+<Base title={title} description={description} path="/terms">
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <article class="max-w-content prose">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Terms of Use</h1>
+      <p class="text-sm text-muted">
+        Effective <time datetime={updated}>14 November 2026</time>
+      </p>
+
+      <p>
+        These terms govern your use of {SITE.name} at {SITE.domain}. By using the site you agree to
+        them. If you do not agree, please do not use the site.
+      </p>
+
+      <h2>The service</h2>
+      <p>
+        {SITE.name} provides free, browser-based utilities and written guides about screen work,
+        breaks, and desk lighting. The tools run entirely on your device. There is no account, no
+        subscription, and no payment required.
+      </p>
+      <p>
+        We may change, suspend, or discontinue any part of the site at any time without notice. We
+        do not guarantee that the site will be available, uninterrupted, or free of errors.
+      </p>
+
+      <h2>Not medical advice</h2>
+      <p>
+        <strong>
+          The content on this site is general wellness information, not medical advice, diagnosis,
+          or treatment.
+        </strong> It is not a substitute for professional advice from a qualified optometrist, ophthalmologist,
+        or other clinician.
+      </p>
+      <p>
+        The 20-20-20 rule and the lighting recommendations described here are practical heuristics
+        with limited and evolving evidence. They are not a treatment for any eye condition, and they
+        do not prevent or reverse myopia. Never disregard professional advice or delay seeking it
+        because of something you read here.
+      </p>
+      <p>
+        If you experience persistent eye pain, headaches, or changes in vision, consult an eye care
+        professional. Sudden vision loss, a shower of new floaters, or flashes of light require
+        urgent same-day care.
+      </p>
+
+      <h2>Accuracy of the tools</h2>
+      <p>
+        The timers depend on your device's clock and on browser behaviour we do not control.
+        Browsers throttle background tabs, which can delay an alert. Color swatches are
+        approximations of a black-body curve rendered on your display, which is itself uncalibrated
+        — they are illustrative, not colorimetric measurements. Do not rely on this site for any
+        task where accuracy is safety-critical.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>Attempt to disrupt, overload, or gain unauthorised access to the site or its infrastructure.</li>
+        <li>Scrape or mirror the site at a volume that degrades service for other users.</li>
+        <li>Use the site to distribute malware or to misrepresent the origin of any content.</li>
+        <li>Remove attribution or licensing notices from content you reuse.</li>
+      </ul>
+
+      <h2>Intellectual property</h2>
+      <p>
+        The text, design, and code of this site are owned by the operator of {SITE.domain} unless
+        otherwise noted. You may link to any page freely, and quote short excerpts with attribution
+        and a link back.
+      </p>
+      <p>
+        Third-party names, logos, and sources referenced here — including the American Academy of
+        Ophthalmology, Mayo Clinic, <em>Optometry Times</em>, and <em>Contact Lens and Anterior
+        Eye</em> — belong to their respective owners. References are for citation and do not imply
+        endorsement of this site by those organisations.
+      </p>
+
+      <h2>External links</h2>
+      <p>
+        We link to third-party sites for reference. We do not control them and are not responsible
+        for their content, availability, or privacy practices.
+      </p>
+
+      <h2>Disclaimer and limitation of liability</h2>
+      <p>
+        The site is provided <strong>"as is" and "as available"</strong>, without warranties of any
+        kind, whether express or implied, including implied warranties of merchantability, fitness
+        for a particular purpose, and non-infringement.
+      </p>
+      <p>
+        To the fullest extent permitted by law, the operator of {SITE.domain} shall not be liable
+        for any indirect, incidental, special, consequential, or punitive damages, or for any loss
+        of data, health, profits, or goodwill, arising from your use of or inability to use the
+        site. Where liability cannot be excluded, it is limited to the amount you paid to use the
+        site, which is zero.
+      </p>
+      <p>
+        Nothing in these terms excludes liability that cannot lawfully be excluded, including for
+        fraud or for death or personal injury caused by negligence.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        Your use of the site is also governed by our <a href="/privacy">Privacy Policy</a> and <a href="/cookies">Cookies and Local Storage</a> page.
+      </p>
+
+      <h2>Changes to these terms</h2>
+      <p>
+        We may update these terms from time to time. The effective date above will change, and
+        continued use of the site after an update constitutes acceptance of the revised terms.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+    </article>
+  </div>
+</Base>

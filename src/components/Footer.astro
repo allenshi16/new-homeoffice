@@ -1,0 +1,56 @@
+---
+import { SITE, NAV, TRUST_NAV } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-surface mt-20">
+  <div class="mx-auto max-w-site px-4 sm:px-6 py-12">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="lg:col-span-2">
+        <p class="font-semibold tracking-tight">{SITE.name}</p>
+        <p class="mt-2 text-sm text-muted max-w-sm leading-relaxed">
+          {SITE.tagline}. Every tool runs entirely in your browser — no account, no upload, no tracking of what you type.
+        </p>
+      </div>
+
+      <nav aria-label="Tools">
+        <p class="text-sm font-semibold mb-3">Tools</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/" class="text-muted hover:text-accent">20-20-20 Timer</a></li>
+          {
+            NAV.map((item) => (
+              <li>
+                <a href={item.href} class="text-muted hover:text-accent">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav aria-label="Legal">
+        <p class="text-sm font-semibold mb-3">Site</p>
+        <ul class="space-y-2 text-sm">
+          {
+            TRUST_NAV.map((item) => (
+              <li>
+                <a href={item.href} class="text-muted hover:text-accent">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-line flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-muted">
+      <p>&copy; {year} {SITE.name} &middot; {SITE.domain}</p>
+      <p class="max-w-xl leading-relaxed">
+        General wellness information, not medical advice. If you have persistent eye pain or vision changes, see an eye care professional.
+      </p>
+    </div>
+  </div>
+</footer>

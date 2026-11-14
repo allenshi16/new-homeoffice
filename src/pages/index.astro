@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Timer from '../components/Timer.astro';
+import Faq from '../components/Faq.astro';
+import { faqJsonLd } from '../lib/faq';
+import { SITE } from '../lib/site';
+
+const title = '20-20-20 Timer — Free, No Sign-Up';
+const description =
+  'A free 20-20-20 timer that reminds you every 20 minutes to look 20 feet away for 20 seconds. Runs in your browser, no account, no download.';
+
+const faqs = [
+  {
+    q: 'What is the 20-20-20 rule?',
+    a: 'Every 20 minutes of screen work, look at something about 20 feet (6 metres) away for at least 20 seconds. It gives the focusing muscle inside your eye a chance to relax and reminds you to blink, which slows tear evaporation.',
+  },
+  {
+    q: 'Does this timer work if I switch to another tab?',
+    a: 'The countdown stays accurate because it is calculated from a fixed end time, not counted tick by tick. Browsers slow down background tabs, so the alert itself can arrive up to a minute late. Keeping the tab visible gives you an on-time reminder.',
+  },
+  {
+    q: 'Do I need to install anything?',
+    a: 'No. The timer runs entirely in this page and stores your settings locally in your browser. Nothing is uploaded and there is no account. On iPhone and iPad, browser notifications require Add to Home Screen; the on-screen reminder and sound work without it.',
+  },
+  {
+    q: 'Is 20-20-20 better than a longer break?',
+    a: 'They solve different problems. 20-20-20 is a short visual reset you can do without leaving your desk. A 5-minute stand-up break every 30 to 50 minutes also helps your neck, back and circulation. Many people run both.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '20-20-20 Timer',
+    url: `${SITE.origin}/`,
+    description,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base title={title} description={description} path="/" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        20-20-20 Timer
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        Every 20 minutes, look at something 20 feet away for 20 seconds. Press start and get on with
+        your work — the timer handles the reminding.
+      </p>
+    </div>
+
+    <div class="mt-8 max-w-2xl">
+      <Timer variant="simple" storageKey="ho.timer.home" />
+    </div>
+
+    <div class="mt-16 max-w-content">
+      <h2 class="text-2xl font-bold tracking-tight">How the 20-20-20 rule works</h2>
+      <ol class="mt-6 grid gap-4 sm:grid-cols-3">
+        <li class="card p-5">
+          <p class="tnum text-3xl font-bold text-accent">20</p>
+          <p class="mt-1 text-sm font-semibold">minutes of screen work</p>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Work normally. The timer counts down in the background and tells you when to stop.
+          </p>
+        </li>
+        <li class="card p-5">
+          <p class="tnum text-3xl font-bold text-accent">20</p>
+          <p class="mt-1 text-sm font-semibold">feet away (about 6 metres)</p>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Look out of a window, down a corridor, or at the far wall. Distance is what relaxes the
+            focusing muscle — a phone at arm's length does not count.
+          </p>
+        </li>
+        <li class="card p-5">
+          <p class="tnum text-3xl font-bold text-accent">20</p>
+          <p class="mt-1 text-sm font-semibold">seconds, minimum</p>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            It takes roughly that long for the muscle to fully release. Blink slowly a few times
+            while you are at it.
+          </p>
+        </li>
+      </ol>
+
+      <div class="prose mt-10">
+        <h2>Why a reminder beats willpower</h2>
+        <p>
+          Screen work narrows your attention, and the first thing to go is the habit of looking up.
+          Most people blink far less while reading on a display than while talking to someone, which
+          is a large part of why eyes feel dry and gritty by the afternoon. A timer externalises the
+          habit so you do not have to remember it.
+        </p>
+        <p>
+          The rule is a reminder, not a treatment. It will not fix an uncorrected prescription, a
+          badly positioned monitor, or glare from a window behind you. If your eyes hurt most days,
+          the useful next step is an eye exam and a look at your setup — not a shorter interval.
+        </p>
+        <p>
+          <a href="/20-20-20-rule">Read the full 20-20-20 rule guide</a> for where the number comes
+          from, what the research actually supports, and how to combine it with longer breaks.
+        </p>
+      </div>
+
+      <section class="mt-14" aria-labelledby="other-tools">
+        <h2 id="other-tools" class="text-2xl font-bold tracking-tight">Other tools on this site</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <a href="/tools/break-timer" class="card p-5 hover:border-accent transition-colors block">
+            <p class="font-semibold">Break Timer</p>
+            <p class="mt-1.5 text-sm text-muted leading-relaxed">
+              Same engine with 30/5, 50/10, Pomodoro and custom intervals, plus daily stats.
+            </p>
+          </a>
+          <a href="/color-temperature-chart" class="card p-5 hover:border-accent transition-colors block">
+            <p class="font-semibold">Color Temperature Chart</p>
+            <p class="mt-1.5 text-sm text-muted leading-relaxed">
+              2700K to 6500K side by side, with a recommendation for your room and time of day.
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>

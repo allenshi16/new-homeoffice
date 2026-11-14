@@ -1,0 +1,58 @@
+# 301 map for the legacy bilingual site (next-intl, localePrefix: 'always',
+# so every old URL is /en/... or /zh/...).
+#
+# Only URLs with a live counterpart are listed. The other ~160 legacy URLs
+# (zh content, cities, questions, blog, styles, rooms) have no file in this
+# build, so Pages returns a real 404 served from /404.html. Zero rules needed.
+#
+# NEVER add "/* /index.html 200" here: it turns every removed URL into a
+# soft-404 and Google keeps the old URLs indexed indefinitely.
+#
+# www -> apex is NOT expressible in this file (no hostname matching). It lives
+# in a zone-level Redirect Rule, with www kept as a proxied DNS record only.
+
+# Homepage
+/en                            /                          301
+/en/                           /                          301
+/zh                            /                          301
+/zh/                           /                          301
+
+# The surviving tool, plus the old tools index
+/en/tools/break-timer          /tools/break-timer         301
+/zh/tools/break-timer          /tools/break-timer         301
+/en/tools                      /tools/break-timer         301
+/zh/tools                      /tools/break-timer         301
+/tools                         /tools/break-timer         301
+
+# Color temperature, rebuilt at a keyword-matched URL
+/en/tools/color-temperature    /color-temperature-chart   301
+/zh/tools/color-temperature    /color-temperature-chart   301
+
+# Trust pages: these outranked the old content pages and are required for
+# AdSense / subscription eligibility, so they stay alive.
+/en/privacy                    /privacy                   301
+/zh/privacy                    /privacy                   301
+/en/terms                      /terms                     301
+/zh/terms                      /terms                     301
+/en/contact                    /contact                   301
+/zh/contact                    /contact                   301
+/en/cookies                    /cookies                   301
+/zh/cookies                    /cookies                   301
+
+# Trailing-slash variants: Pages only auto-308s slashes for paths that exist,
+# so legacy slash forms would otherwise 404 instead of redirecting.
+/en/tools/break-timer/         /tools/break-timer         301
+/zh/tools/break-timer/         /tools/break-timer         301
+/en/tools/                     /tools/break-timer         301
+/zh/tools/                     /tools/break-timer         301
+/tools/                        /tools/break-timer         301
+/en/tools/color-temperature/   /color-temperature-chart   301
+/zh/tools/color-temperature/   /color-temperature-chart   301
+/en/privacy/                   /privacy                   301
+/zh/privacy/                   /privacy                   301
+/en/terms/                     /terms                     301
+/zh/terms/                     /terms                     301
+/en/contact/                   /contact                   301
+/zh/contact/                   /contact                   301
+/en/cookies/                   /cookies                   301
+/zh/cookies/                   /cookies                   301

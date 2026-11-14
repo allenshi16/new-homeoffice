@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+
+const title = 'Privacy Policy';
+const description =
+  'How HomeOffice Tools handles data: no accounts, no analytics, no ad cookies. Timer settings stay in your browser. What Cloudflare processes, and your rights.';
+const updated = '2026-11-14';
+---
+
+<Base title={title} description={description} path="/privacy">
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <article class="max-w-content prose">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Privacy Policy</h1>
+      <p class="text-sm text-muted">
+        Effective <time datetime={updated}>14 November 2026</time>
+      </p>
+
+      <p>
+        This policy explains what data {SITE.name} ({SITE.domain}) handles when you use this site.
+        The short version: the tools run entirely in your browser, we do not run analytics or
+        advertising scripts, and we do not ask you to create an account.
+      </p>
+
+      <h2>Who we are</h2>
+      <p>
+        {SITE.name} is an independent website operated by the owner of {SITE.domain}. For any
+        privacy question or request, contact <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+
+      <h2>Information we do not collect</h2>
+      <ul>
+        <li>We do not require registration, login, or any personal details to use the tools.</li>
+        <li>We do not run third-party analytics scripts (no Google Analytics, no similar tags).</li>
+        <li>We do not set advertising or tracking cookies, and we do not build advertising profiles.</li>
+        <li>We do not sell, rent, or share personal information with data brokers.</li>
+        <li>
+          Anything you enter into a tool — timer intervals, break counts, lighting preferences —
+          stays on your device. It is never transmitted to us.
+        </li>
+      </ul>
+
+      <h2>Information stored on your device</h2>
+      <p>
+        The timers and the color temperature picker use your browser's <code>localStorage</code> to
+        remember settings and count today's breaks. This is not a cookie and it is not sent to any
+        server. You can erase it at any time by clearing site data for {SITE.domain} in your browser
+        settings. Our <a href="/cookies">Cookies and Local Storage</a> page lists each item and its
+        purpose.
+      </p>
+
+      <h2>Information we receive if you contact us</h2>
+      <p>
+        If you email us, we receive your email address, the message content, and whatever else you
+        choose to include. We use it only to reply to you and to act on your request. We do not add
+        you to a mailing list. You can ask us to delete the correspondence at any time.
+      </p>
+
+      <h2>Information processed by our infrastructure provider</h2>
+      <p>
+        This site is served through Cloudflare, which acts as our content delivery network and
+        security provider. To deliver pages and protect the site, Cloudflare processes technical
+        request data such as IP address, user agent, requested URL, and timestamps. This processing
+        is performed by Cloudflare as an infrastructure provider, not by us for profiling. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.
+      </p>
+      <p>
+        We also use Google Search Console and Bing Webmaster Tools to understand how the site
+        performs in search. Those tools report aggregated query and page statistics. We do not
+        receive identified personal data from them.
+      </p>
+
+      <h2>Advertising</h2>
+      <p>
+        <strong>No advertising is currently displayed on this site, and no advertising cookies are
+        set.</strong> If we introduce advertising in the future, we will update this policy before
+        doing so to name the advertising partners, describe the cookies and device identifiers they
+        use, explain how to opt out, and — where required by law — request your consent first.
+      </p>
+
+      <h2>Legal bases and your rights</h2>
+      <p>
+        Where the UK GDPR or EU GDPR applies, our legal basis for the limited processing described
+        above is our legitimate interest in operating a secure, functioning website, and your
+        consent where we ask for it.
+      </p>
+      <p>Depending on your location, you may have the right to:</p>
+      <ul>
+        <li>Ask what personal data we hold about you and receive a copy.</li>
+        <li>Ask us to correct or delete it.</li>
+        <li>Object to or restrict our processing.</li>
+        <li>Withdraw consent, where processing is based on consent.</li>
+        <li>Lodge a complaint with your data protection authority.</li>
+      </ul>
+      <p>
+        California residents may have equivalent rights under the CCPA/CPRA, including the right to
+        know and the right to delete. We do not sell or share personal information as those terms
+        are defined, so there is nothing to opt out of.
+      </p>
+      <p>
+        To exercise any of these rights, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Because we hold almost no personal data,
+        most requests can be answered quickly.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        This site is a general-audience utility and is not directed at children under 13. We do not
+        knowingly collect personal information from children. If you believe a child has sent us
+        personal information, contact us and we will delete it.
+      </p>
+
+      <h2>External links</h2>
+      <p>
+        Our guides link to third-party sources such as the American Academy of Ophthalmology, Mayo
+        Clinic, and PubMed. Those sites have their own privacy practices, and this policy does not
+        apply to them.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        We will post any changes on this page and update the effective date above. Material changes
+        — particularly the introduction of advertising or analytics — will be described here before
+        they take effect.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> — or use our <a href="/contact">contact page</a>.
+      </p>
+    </article>
+  </div>
+</Base>

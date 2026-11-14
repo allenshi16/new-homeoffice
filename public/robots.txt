@@ -1,0 +1,10 @@
+# homeoffice-ai.com — HomeOffice Tools
+#
+# Every page on this site is public. Legacy URLs from the previous bilingual
+# site are deliberately NOT Disallowed: they must return a real 404 so Google
+# can drop them. Blocking them here would freeze them in the index instead.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://homeoffice-ai.com/sitemap-index.xml

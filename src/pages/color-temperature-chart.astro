@@ -1,0 +1,413 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { faqJsonLd } from '../lib/faq';
+import { SITE } from '../lib/site';
+import { BANDS, kelvinToCss, gradientStops } from '../lib/kelvin';
+
+const title = 'Color Temperature Chart: 2700K–6500K Guide';
+const description =
+  'Color temperature chart from 2200K to 6500K: warm white, soft white, cool white and daylight explained, plus a picker for your room and time of day.';
+
+const gradient = gradientStops();
+const FROM = 1800;
+const TO = 10000;
+const ticks = BANDS.map((b) => ({ ...b, pct: ((b.k - FROM) / (TO - FROM)) * 100 }));
+
+const faqs = [
+  {
+    q: 'Is 2700K or 5000K better for a home office?',
+    a: 'For daytime focus work, 4000K is the safest default: neutral enough that whites look white and contrast stays high, without the clinical feel of 5000K in a small room. If your office is also your evening space, use a tunable bulb or a second warmer lamp rather than committing to one extreme.',
+  },
+  {
+    q: 'What is the difference between color temperature and CRI?',
+    a: 'Color temperature (CCT, in Kelvin) describes whether the light looks warm or cool. CRI (Color Rendering Index, 0–100) describes how accurately it reveals the colors of objects. Two bulbs can both be 3000K while one makes skin and food look dull and the other looks natural. For a home, aim for CRI 90 or above; it matters more than the exact Kelvin number.',
+  },
+  {
+    q: 'Does a higher Kelvin number mean a brighter bulb?',
+    a: 'No. Brightness is lumens; Kelvin is color. A 2700K bulb and a 5000K bulb can both be 800 lumens. Cool light often appears brighter at equal lumens because of how our eyes respond to short wavelengths, but it is not actually emitting more light.',
+  },
+  {
+    q: 'Why do "daylight" bulbs look different between brands?',
+    a: 'Because the marketing labels are not standards. "Warm white" is usually 2700K, "soft white" 2700–3000K, "cool white" 3500–4100K and "daylight" anywhere from 5000K to 6500K. Always read the Kelvin number on the box rather than trusting the name.',
+  },
+  {
+    q: 'Does blue-rich light in the evening really affect sleep?',
+    a: 'Light does influence alertness and circadian timing, but the size of the effect from ordinary room lighting is much smaller than from bright screens held close to the face, and the research is not settled enough to treat a bulb change as a sleep treatment. Warmer and dimmer in the evening is a reasonable comfort preference. If you have a genuine sleep problem, address light exposure overall and talk to a clinician.',
+  },
+  {
+    q: 'Can I mix color temperatures in one room?',
+    a: 'Yes, and it is often the best answer. Keep ambient light warm (2700–3000K) and add a cooler task lamp (4000K) where you actually work. You get a relaxing room with a focused pool of light, instead of compromising the whole room to one number.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Color Temperature Chart',
+    url: `${SITE.origin}/color-temperature-chart`,
+    description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Color Temperature Chart',
+        item: `${SITE.origin}/color-temperature-chart`,
+      },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/color-temperature-chart"
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">Color Temperature Chart</li>
+      </ol>
+    </nav>
+
+    <div class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Color Temperature Chart
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        What 2700K, 4000K and 6500K actually look like, which rooms they suit, and how to read the
+        labels on a bulb box. The chart below is rendered from the black-body color curve, so the
+        swatches are comparable rather than decorative.
+      </p>
+    </div>
+
+    <section class="mt-9 card p-5 sm:p-7" aria-labelledby="chart-heading">
+      <h2 id="chart-heading" class="text-lg font-semibold tracking-tight">
+        The scale, 1800K to 10000K
+      </h2>
+      <div
+        class="mt-4 h-16 rounded-xl border border-line"
+        style={`background: linear-gradient(90deg, ${gradient})`}
+        role="img"
+        aria-label="A continuous color gradient from warm orange at 1800 Kelvin through neutral white around 4500 Kelvin to cool blue-white at 10000 Kelvin"
+      ></div>
+      <div class="relative mt-2 h-10 hidden sm:block">
+        {
+          ticks.map((t) => (
+            <span
+              class="absolute -translate-x-1/2 text-center"
+              style={`left: ${t.pct}%`}
+            >
+              <span class="block h-2 w-px bg-line mx-auto" />
+              <span class="tnum block text-xs font-semibold mt-1">{t.k}K</span>
+              <span class="block text-[0.68rem] text-muted whitespace-nowrap">{t.name}</span>
+            </span>
+          ))
+        }
+      </div>
+      <p class="mt-3 text-xs text-muted leading-relaxed sm:hidden">
+        Left is warm (1800K, candle-like); right is cool (10000K, blue sky). Common bulb values are
+        listed below.
+      </p>
+      <p class="mt-3 text-xs text-muted leading-relaxed">
+        Swatches show the color of the light source itself. On a wall or a desk the result is tinted
+        by the surface, so real rooms look less saturated than this strip.
+      </p>
+    </section>
+
+    <section class="mt-10" aria-labelledby="bands-heading">
+      <h2 id="bands-heading" class="text-2xl font-bold tracking-tight">
+        Common bulb values
+      </h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          BANDS.map((band) => (
+            <article class="card overflow-hidden">
+              <div
+                class="h-20 border-b border-line"
+                style={`background: ${kelvinToCss(band.k)}`}
+                aria-hidden="true"
+              />
+              <div class="p-4">
+                <p class="flex items-baseline gap-2">
+                  <span class="tnum text-xl font-bold">{band.k}K</span>
+                  <span class="text-sm font-semibold text-muted">{band.name}</span>
+                </p>
+                <p class="mt-2 text-sm text-muted leading-relaxed">{band.feel}</p>
+                <p class="mt-2.5 text-sm leading-relaxed">
+                  <span class="font-semibold">Best for: </span>
+                  {band.bestFor}
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-12 card p-5 sm:p-7 max-w-3xl" aria-labelledby="picker-heading">
+      <h2 id="picker-heading" class="text-lg font-semibold tracking-tight">
+        What should I buy for my room?
+      </h2>
+      <p class="mt-1.5 text-sm text-muted">
+        Three questions, a recommended range. Nothing is sent anywhere — this runs in your browser.
+      </p>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-3">
+        <label class="block">
+          <span class="block text-sm font-semibold mb-1.5">Time of day</span>
+          <select data-time class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+            <option value="morning">Morning</option>
+            <option value="afternoon" selected>Afternoon</option>
+            <option value="evening">Evening</option>
+            <option value="night">Late night</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="block text-sm font-semibold mb-1.5">Main activity</span>
+          <select data-activity class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+            <option value="focus" selected>Focused screen work</option>
+            <option value="reading">Reading on paper</option>
+            <option value="video">Video calls</option>
+            <option value="relax">Relaxing</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="block text-sm font-semibold mb-1.5">Room</span>
+          <select data-room class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+            <option value="office" selected>Home office</option>
+            <option value="living">Living room</option>
+            <option value="bedroom">Bedroom</option>
+            <option value="kitchen">Kitchen</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row items-start gap-5 rounded-xl border border-line p-4" style="background-color: var(--surface-2)">
+        <div
+          data-preview
+          class="h-20 w-full sm:w-28 shrink-0 rounded-lg border border-line"
+          aria-hidden="true"
+        ></div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Aim for</p>
+          <p data-range class="tnum text-2xl font-bold mt-0.5">3700K – 4300K</p>
+          <p data-band class="text-sm font-semibold text-accent mt-1">Cool white</p>
+          <p data-reason class="mt-2.5 text-sm text-muted leading-relaxed"></p>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-muted leading-relaxed">
+        Brightness matters as much as color. In the evening, dim the light as well as warming it —
+        a bright 2700K room is still a bright room.
+      </p>
+    </section>
+
+    <div class="mt-16 max-w-content prose">
+      <h2>What color temperature actually measures</h2>
+      <p>
+        Color temperature — more precisely <strong>correlated color temperature (CCT)</strong> — is
+        the temperature, in Kelvin, to which you would have to heat an idealised black-body radiator
+        for it to emit light of that color. A real filament at 2700K glows warm orange; heat it
+        further and it moves through white toward blue.
+      </p>
+      <p>
+        The counter-intuitive part: <strong>higher Kelvin means cooler-looking light.</strong> The
+        scale runs opposite to the everyday meaning of "warm". 2700K is warm yellow, 6500K is cool
+        blue-white, and the physics is the reason the naming feels backwards.
+      </p>
+      <p>
+        LEDs and fluorescents do not heat anything. Their CCT is a match to that curve, which is why
+        two bulbs labelled 3000K can look noticeably different — the match is approximate and the
+        spectrum behind it is not identical.
+      </p>
+
+      <h2>Three numbers on the box, and only one is color</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Number</th>
+            <th scope="col">What it tells you</th>
+            <th scope="col">What to aim for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Kelvin (K)</strong></td>
+            <td>Warm or cool appearance</td>
+            <td>2700–3000K living space, 4000K task space</td>
+          </tr>
+          <tr>
+            <td><strong>Lumens (lm)</strong></td>
+            <td>Brightness</td>
+            <td>~450 lm for a lamp, ~800 lm for a ceiling fixture</td>
+          </tr>
+          <tr>
+            <td><strong>CRI (Ra)</strong></td>
+            <td>How accurately colors render</td>
+            <td>90+ for a home; 80 is the cheap default</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        If you only upgrade one number, make it CRI. A high-CRI 3000K bulb makes a room look better
+        than a low-CRI bulb at any Kelvin, because skin, wood, food and fabric reflect light in ways
+        a spiky LED spectrum renders badly.
+      </p>
+
+      <h2>Choosing by room</h2>
+      <h3>Home office</h3>
+      <p>
+        4000K for the task light, 2700–3000K for the ambient. Neutral task light keeps text contrast
+        high and whites looking white, which reduces the sense of squinting. Going to 5000K or above
+        in a small room tends to feel clinical, and the gain in apparent alertness is not worth the
+        discomfort for most people.
+      </p>
+      <p>
+        Position matters more than the number: the light should come from the side or above and
+        behind you, never from a window or lamp reflecting straight off the screen. If you are
+        fighting glare, fix the geometry first — our <a href="/20-20-20-rule">20-20-20 rule guide</a> covers the rest of the setup.
+      </p>
+
+      <h3>Living room and bedroom</h3>
+      <p>
+        2700K, dimmable, and layered. Overhead light alone makes a living room feel like an office.
+        Two or three warm lamps at different heights are more comfortable and more useful than one
+        bright ceiling fixture. Bedrooms should stay at the warm end and get dim as the evening
+        goes on.
+      </p>
+
+      <h3>Kitchen and bathroom</h3>
+      <p>
+        3000–4000K. You are doing visual tasks — chopping, checking food, grooming — so cleaner
+        light helps, and high CRI matters here more than anywhere else in the house. Under-cabinet
+        task lighting at 4000K with warm ambient light is a good combination.
+      </p>
+
+      <h2>Time of day, and what the evidence supports</h2>
+      <p>
+        A common recommendation is cooler, brighter light during the day and warmer, dimmer light in
+        the evening. That is consistent with what is known about light, alertness and circadian
+        timing, and it is a reasonable comfort default.
+      </p>
+      <p>
+        It is worth being precise about the strength of the claim, though. The effect of ordinary
+        room lighting on sleep is much smaller than that of bright screens held close to the face,
+        and the research is not settled enough to treat swapping a bulb as a sleep treatment. If you
+        want one change with a defensible rationale, dim the evening light. If you have a real sleep
+        problem, look at total light exposure and speak to a clinician rather than buying a
+        "circadian" bulb.
+      </p>
+
+      <h2>Buying checklist</h2>
+      <ul>
+        <li>Read the <strong>Kelvin number</strong>, not the marketing name — "daylight" spans 5000K to 6500K.</li>
+        <li><strong>CRI 90+</strong> if the box states it. If it does not state CRI, assume 80.</li>
+        <li><strong>Dimmable</strong> if the fixture is on a dimmer, and check LED compatibility — old leading-edge dimmers buzz and flicker with LEDs.</li>
+        <li><strong>Match the whole room</strong> if you are replacing several bulbs at once. One 5000K bulb among 2700K bulbs looks broken.</li>
+        <li><strong>Tunable white</strong> (2700K–6500K) is worth the premium in a room that is both an office and a living space. It is not worth it in a hallway.</li>
+        <li><strong>Flicker</strong> is a separate quality issue from CCT. Cheap drivers flicker at mains frequency and cause headaches for some people; look for "flicker-free" claims from reputable brands.</li>
+      </ul>
+
+      <h2>Related</h2>
+      <ul>
+        <li><a href="/20-20-20-rule">The 20-20-20 rule</a> — the break habit that goes with a well-lit desk.</li>
+        <li><a href="/">20-20-20 Timer</a> — free, one button, no sign-up.</li>
+        <li><a href="/tools/break-timer">Break Timer</a> — longer intervals and daily stats.</li>
+      </ul>
+    </div>
+
+    <div class="max-w-content">
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { kelvinToCss, bandFor } from '../lib/kelvin';
+
+  const timeSel = document.querySelector<HTMLSelectElement>('[data-time]')!;
+  const activitySel = document.querySelector<HTMLSelectElement>('[data-activity]')!;
+  const roomSel = document.querySelector<HTMLSelectElement>('[data-room]')!;
+  const preview = document.querySelector<HTMLElement>('[data-preview]')!;
+  const rangeOut = document.querySelector<HTMLElement>('[data-range]')!;
+  const bandOut = document.querySelector<HTMLElement>('[data-band]')!;
+  const reasonOut = document.querySelector<HTMLElement>('[data-reason]')!;
+
+  const TIME_BASE: Record<string, number> = {
+    morning: 4500,
+    afternoon: 4500,
+    evening: 3000,
+    night: 2400,
+  };
+  const ACTIVITY_DELTA: Record<string, number> = {
+    focus: 500,
+    reading: -200,
+    video: 200,
+    relax: -700,
+  };
+  const ROOM_DELTA: Record<string, number> = {
+    office: 200,
+    living: -300,
+    bedroom: -600,
+    kitchen: 300,
+  };
+
+  const TIME_NOTE: Record<string, string> = {
+    morning: 'Daylight hours suit a cooler, more alerting light.',
+    afternoon: 'Daylight hours suit a cooler, more alerting light.',
+    evening: 'In the evening, warmer light feels less harsh.',
+    night: 'Late at night, keep it warm and dim.',
+  };
+  const ACTIVITY_NOTE: Record<string, string> = {
+    focus: 'Focus work benefits from a neutral-to-cool cast that keeps contrast high.',
+    reading: 'Paper reading is comfortable in a slightly warm, even light.',
+    video: 'On camera, neutral light around 4000K renders skin most naturally.',
+    relax: 'For unwinding, warmth matters more than color accuracy.',
+  };
+  const ROOM_NOTE: Record<string, string> = {
+    office: 'A home office tolerates more coolness than a living space.',
+    living: 'Living rooms generally look better at the warm end.',
+    bedroom: 'Bedrooms should stay warm.',
+    kitchen: 'Kitchens benefit from cleaner light for prep work.',
+  };
+
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const round100 = (v: number) => Math.round(v / 100) * 100;
+
+  function update() {
+    const time = timeSel.value;
+    const activity = activitySel.value;
+    const room = roomSel.value;
+
+    const target = clamp(
+      TIME_BASE[time] + ACTIVITY_DELTA[activity] + ROOM_DELTA[room],
+      2000,
+      6500,
+    );
+    const lo = round100(clamp(target - 300, 1800, 6500));
+    const hi = round100(clamp(target + 300, 1800, 6500));
+
+    preview.style.background = kelvinToCss(target);
+    rangeOut.textContent = `${lo}K – ${hi}K`;
+    bandOut.textContent = bandFor(target).name;
+    reasonOut.textContent = `${TIME_NOTE[time]} ${ACTIVITY_NOTE[activity]} ${ROOM_NOTE[room]}`;
+  }
+
+  for (const sel of [timeSel, activitySel, roomSel]) sel.addEventListener('change', update);
+  update();
+</script>

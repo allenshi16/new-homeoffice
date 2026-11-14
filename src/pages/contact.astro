@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+
+const title = 'Contact';
+const description =
+  'Contact HomeOffice Tools: report a bug, flag an accessibility problem, suggest a guide correction, or make a privacy request. Email is the fastest route.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contact ${SITE.name}`,
+    url: `${SITE.origin}/contact`,
+    mainEntity: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.origin,
+      email: SITE.email,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: SITE.email,
+        contactType: 'customer support',
+        availableLanguage: 'English',
+      },
+    },
+  },
+];
+---
+
+<Base title={title} description={description} path="/contact" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="max-w-content prose">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Contact</h1>
+      <p>
+        This is a small independent site. There is no support ticket system and no contact form —
+        email goes straight to the person who runs it.
+      </p>
+
+      <div class="card p-6 not-prose mt-8">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Email</p>
+        <a
+          href={`mailto:${SITE.email}`}
+          class="mt-2 inline-block text-xl font-semibold text-accent underline underline-offset-4 break-all"
+        >
+          {SITE.email}
+        </a>
+        <p class="mt-3 text-sm text-muted leading-relaxed">
+          We read everything. Replies usually take a few days; privacy requests are handled promptly.
+        </p>
+      </div>
+
+      <h2>What to write about</h2>
+      <ul>
+        <li>
+          <strong>A bug in a tool.</strong> Tell us your browser and device, what you did, and what
+          happened instead. For timer problems, whether the tab was in the background matters a lot.
+        </li>
+        <li>
+          <strong>An accessibility problem.</strong> Keyboard traps, unreadable contrast, a screen
+          reader that cannot follow the countdown — these are bugs, not preferences, and we want to
+          hear about them.
+        </li>
+        <li>
+          <strong>A correction to a guide.</strong> If we have misrepresented a source or overstated
+          what the evidence supports, please point at the specific claim. We cite our sources
+          precisely so they can be checked.
+        </li>
+        <li>
+          <strong>A privacy request.</strong> Access, correction, or deletion — see our <a href="/privacy">Privacy Policy</a>. Because we hold almost no personal data, these are
+          usually straightforward.
+        </li>
+        <li>
+          <strong>A tool suggestion.</strong> Tell us the job you are trying to do rather than the
+          feature you want. That is more useful than a spec.
+        </li>
+      </ul>
+
+      <h2>What we cannot help with</h2>
+      <p>
+        We cannot give medical advice, interpret your symptoms, or recommend a treatment. For
+        anything involving your eyes or vision, contact an optometrist or ophthalmologist. Our <a href="/20-20-20-rule">20-20-20 rule guide</a> explains when to seek care.
+      </p>
+      <p>
+        We also cannot recover timer settings or break counts. Those live only in your browser's
+        local storage and never reach us, so there is nothing on our side to restore.
+      </p>
+
+      <h2>Elsewhere on this site</h2>
+      <ul>
+        <li><a href="/">20-20-20 Timer</a></li>
+        <li><a href="/tools/break-timer">Break Timer</a></li>
+        <li><a href="/color-temperature-chart">Color Temperature Chart</a></li>
+        <li><a href="/privacy">Privacy Policy</a> &middot; <a href="/cookies">Cookies</a> &middot; <a href="/terms">Terms</a></li>
+      </ul>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import Timer from '../../components/Timer.astro';
+import Faq from '../../components/Faq.astro';
+import { faqJsonLd } from '../../lib/faq';
+import { SITE } from '../../lib/site';
+
+const title = 'Break Timer Online — 20-20-20 & Custom';
+const description =
+  'Free online break timer with 20-20-20, 30/5, 50/10, Pomodoro and custom intervals. Sound, notifications, full-screen reminders and daily stats. No sign-up.';
+
+const faqs = [
+  {
+    q: 'Which break interval should I pick?',
+    a: 'If your main complaint is tired or dry eyes, use 20-20-20: the breaks are short enough that you will actually take them. If your back and neck ache, use 30/5 or 50/10 so you have time to stand up and walk. Pomodoro (25/5) is a good default when you are trying to protect focus rather than fix a physical symptom.',
+  },
+  {
+    q: 'Does the timer keep running if I close the tab?',
+    a: 'No. This is a web page, not a background service. Your place in the current interval is saved, so reopening the page resumes a running countdown that has not yet expired. If the deadline passed while the page was closed, you land on the next phase, paused.',
+  },
+  {
+    q: 'Why did my reminder arrive late?',
+    a: 'Browsers throttle timers in hidden tabs to save battery, sometimes to one wake-up per minute. The countdown you see is always correct because it is derived from a fixed end timestamp, but the alert can be delayed. Keep the tab visible, or pin it, if you need the reminder exactly on time.',
+  },
+  {
+    q: 'Are my stats uploaded anywhere?',
+    a: 'No. Settings and today’s break count live in your browser’s localStorage and never leave your device. Clearing site data resets them. There is no account and no server-side profile.',
+  },
+  {
+    q: 'Can I use this with the Pomodoro Technique?',
+    a: 'Yes — pick the Pomodoro preset for 25 minutes of work and a 5-minute break. The technique’s longer 15–30 minute break after four cycles is not automated here; use the custom interval or simply take a longer break when you notice you have done four.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Break Timer Online',
+    url: `${SITE.origin}/tools/break-timer`,
+    description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Break Timer', item: `${SITE.origin}/tools/break-timer` },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base title={title} description={description} path="/tools/break-timer" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">Break Timer</li>
+      </ol>
+    </nav>
+
+    <div class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Break Timer Online
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        Pick an interval, press start, and stop watching the clock. Defaults to the 20-20-20 rule for
+        eye strain; switch to 30/5, 50/10, Pomodoro or your own numbers whenever you like.
+      </p>
+    </div>
+
+    <div class="mt-8 max-w-3xl">
+      <Timer variant="full" storageKey="ho.timer.break" />
+    </div>
+
+    <div class="mt-16 max-w-content prose">
+      <h2>Choosing an interval</h2>
+      <p>
+        The right interval depends on what you are trying to fix. Short visual resets and longer
+        physical breaks are not interchangeable, and stacking both is usually better than choosing.
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Preset</th>
+            <th scope="col">Work</th>
+            <th scope="col">Break</th>
+            <th scope="col">Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Preset"><strong>20-20-20</strong></td>
+            <td data-label="Work" class="tnum">20 min</td>
+            <td data-label="Break" class="tnum">20 sec</td>
+            <td data-label="Best for">Dry, tired eyes. Long enough to be useful, short enough that you never skip it.</td>
+          </tr>
+          <tr>
+            <td data-label="Preset"><strong>30 / 5</strong></td>
+            <td data-label="Work" class="tnum">30 min</td>
+            <td data-label="Break" class="tnum">5 min</td>
+            <td data-label="Best for">Stiff neck and back. Enough time to stand, walk and refill water.</td>
+          </tr>
+          <tr>
+            <td data-label="Preset"><strong>50 / 10</strong></td>
+            <td data-label="Work" class="tnum">50 min</td>
+            <td data-label="Break" class="tnum">10 min</td>
+            <td data-label="Best for">Deep work you can protect. A real reset, but only if your calendar allows it.</td>
+          </tr>
+          <tr>
+            <td data-label="Preset"><strong>Pomodoro</strong></td>
+            <td data-label="Work" class="tnum">25 min</td>
+            <td data-label="Break" class="tnum">5 min</td>
+            <td data-label="Best for">Task initiation and procrastination. The interval is a commitment device.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        If you are unsure, start with 20-20-20 for a week. It is the least disruptive option, and the
+        only one aimed specifically at <a href="/20-20-20-rule">digital eye strain</a>. Add a longer
+        break preset later if your body is asking for it.
+      </p>
+
+      <h2>What each reminder does</h2>
+      <p>
+        Three channels fire together at the end of an interval, so you notice even if you are deep in
+        something:
+      </p>
+      <ul>
+        <li>
+          <strong>Full-screen reminder.</strong> A dim, low-glare screen with the break countdown.
+          Deliberately uninteresting — for a 20-second visual break you should be looking across the
+          room, not at the timer. Dismiss it with the button or <kbd>Esc</kbd>.
+        </li>
+        <li>
+          <strong>Sound.</strong> A short chime generated in the browser, not an audio file. Distinct
+          patterns for break-start and focus-resume, so you know which without looking.
+        </li>
+        <li>
+          <strong>Browser notification.</strong> Optional, and off by default because it needs your
+          permission. Useful when the tab is in another window.
+        </li>
+      </ul>
+      <p>
+        On iPhone and iPad, web notifications only work after you add the page to your Home Screen.
+        The full-screen reminder and the sound work regardless, which is why they are the default.
+      </p>
+
+      <h2>Keyboard shortcuts</h2>
+      <ul>
+        <li><kbd>Space</kbd> — start, pause or resume (when you are not typing in a field)</li>
+        <li><kbd>Esc</kbd> — dismiss the full-screen break reminder</li>
+      </ul>
+
+      <h2>How the countdown stays accurate</h2>
+      <p>
+        Most web timers count down by subtracting one every second. Browsers throttle hidden tabs, so
+        those timers quietly lose minutes. This one stores the moment the interval should end and
+        computes the remaining time from the clock each time it paints. Switching tabs, locking your
+        screen or putting a laptop to sleep does not change when the interval ends — it only changes
+        how promptly the alert can reach you.
+      </p>
+
+      <h2>Related</h2>
+      <ul>
+        <li><a href="/">20-20-20 Timer</a> — the stripped-down version, one button, fixed interval.</li>
+        <li><a href="/20-20-20-rule">The 20-20-20 rule</a> — where it comes from and what it can realistically do.</li>
+        <li><a href="/color-temperature-chart">Color temperature chart</a> — pick desk lighting that matches the time of day.</li>
+      </ul>
+    </div>
+
+    <div class="max-w-content">
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>

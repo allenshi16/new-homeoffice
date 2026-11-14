@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+
+const title = 'Cookies and Local Storage';
+const description =
+  'What HomeOffice Tools stores in your browser: no ad or analytics cookies, six localStorage keys for timer settings and break counts, and how to clear them.';
+const updated = '2026-11-14';
+
+const items = [
+  {
+    key: 'ho.timer.home',
+    purpose: 'Resumes the homepage 20-20-20 timer if you reload or revisit mid-interval.',
+    life: 'Until you clear site data',
+  },
+  {
+    key: 'ho.timer.home.settings',
+    purpose: 'Homepage sound and notification preferences.',
+    life: 'Until you clear site data',
+  },
+  {
+    key: 'ho.timer.home.stats',
+    purpose: "Today's completed breaks and focused minutes on the homepage.",
+    life: 'Reset automatically each day',
+  },
+  {
+    key: 'ho.timer.break',
+    purpose: 'Resumes the Break Timer if you reload or revisit mid-interval.',
+    life: 'Until you clear site data',
+  },
+  {
+    key: 'ho.timer.break.settings',
+    purpose: 'Break Timer preset, custom intervals, sound, notification and auto-start choices.',
+    life: 'Until you clear site data',
+  },
+  {
+    key: 'ho.timer.break.stats',
+    purpose: "Today's completed breaks and focused minutes in the Break Timer.",
+    life: 'Reset automatically each day',
+  },
+];
+---
+
+<Base title={title} description={description} path="/cookies">
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <article class="max-w-content prose">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Cookies and Local Storage</h1>
+      <p class="text-sm text-muted">
+        Effective <time datetime={updated}>14 November 2026</time>
+      </p>
+
+      <p>
+        This page lists everything {SITE.name} stores in your browser. We have kept it deliberately
+        short because there is very little: <strong>no advertising cookies, no analytics cookies,
+        and no cross-site tracking.</strong>
+      </p>
+
+      <h2>Cookies versus local storage</h2>
+      <p>
+        A cookie is a small value a server asks your browser to store and send back with every
+        request to that domain. Local storage is a browser-side key-value store that is never
+        transmitted automatically — only our own JavaScript on this page can read it.
+      </p>
+      <p>
+        The tools here use <strong>local storage, not cookies</strong>, to remember your settings.
+        That means your timer preferences never leave your device, and there is nothing for a
+        third party to read along the wire.
+      </p>
+
+      <h2>What we store</h2>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Lifetime</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            items.map((item) => (
+              <tr>
+                <td data-label="Key"><code>{item.key}</code></td>
+                <td data-label="Purpose">{item.purpose}</td>
+                <td data-label="Lifetime">{item.life}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p>
+        All of these are strictly functional: they exist so the timer does not reset every time you
+        reload. None of them identify you, and none are shared with anyone.
+      </p>
+
+      <h2>Cookies set by our infrastructure provider</h2>
+      <p>
+        This site is delivered through Cloudflare. Cloudflare may set strictly necessary cookies
+        for security and bot detection — for example <code>__cf_bm</code>, which supports bot
+        management and expires within about 30 minutes. These are set by the CDN rather than by our
+        application, are not used for advertising, and are described in <a href="https://www.cloudflare.com/cookie-policy/" rel="noopener">Cloudflare's cookie policy</a>.
+      </p>
+
+      <h2>Advertising and analytics</h2>
+      <p>
+        <strong>None are present today.</strong> We do not run Google Analytics or any comparable
+        tag, and we do not display advertising. If that changes, we will update this page and our <a href="/privacy">Privacy Policy</a> first, name the partners involved, and ask for consent
+        where the law requires it.
+      </p>
+
+      <h2>How to clear or block storage</h2>
+      <p>
+        Clearing site data for {SITE.domain} removes every item in the table above and resets the
+        timers to their defaults. The site continues to work fully afterwards — you simply lose
+        your saved preferences and today's count.
+      </p>
+      <ul>
+        <li>
+          <strong>Chrome / Edge:</strong> Settings → Privacy and security → Third-party cookies →
+          See all site data and permissions → search for {SITE.domain} → delete.
+        </li>
+        <li>
+          <strong>Firefox:</strong> Settings → Privacy &amp; Security → Cookies and Site Data →
+          Manage Data → search for {SITE.domain} → Remove Selected.
+        </li>
+        <li>
+          <strong>Safari (macOS):</strong> Settings → Privacy → Manage Website Data → search for <code>homeoffice-ai.com</code> → Remove.
+        </li>
+        <li>
+          <strong>iOS Safari:</strong> Settings → Safari → Advanced → Website Data → search for the
+          site → Delete.
+        </li>
+      </ul>
+      <p>
+        You can also block all cookies in your browser settings. Because our tools rely on local
+        storage rather than cookies, blocking cookies alone will not stop them from remembering
+        your settings; blocking all site data will.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or see our <a href="/contact">contact page</a>.
+      </p>
+    </article>
+  </div>
+</Base>
