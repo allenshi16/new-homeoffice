@@ -22,8 +22,8 @@ export async function requestNotify(): Promise<NotifyState> {
   }
 }
 
-export function showNotification(title: string, body: string): boolean {
-  if (notifyState() !== 'granted') return false;
+export function showNotification(enabled: boolean, title: string, body: string): boolean {
+  if (!enabled || notifyState() !== 'granted') return false;
   try {
     new Notification(title, { body, tag: 'homeoffice-break', silent: true });
     return true;
@@ -33,4 +33,4 @@ export function showNotification(title: string, body: string): boolean {
 }
 
 export const IOS_INSTALL_HINT =
-  'On iPhone/iPad, notifications only work after Add to Home Screen. The on-screen reminder and sound work either way.';
+  'Browser notifications are not reliable on all mobile browsers, including iPhone/iPad. Adding this page to your Home Screen does not guarantee notifications. Keep the page visible for the on-screen reminder; sound requires interaction and may be blocked or muted.';

@@ -16,11 +16,11 @@ const faqs = [
   },
   {
     q: 'Does the timer keep running if I close the tab?',
-    a: 'No. This is a web page, not a background service. Your place in the current interval is saved, so reopening the page resumes a running countdown that has not yet expired. If the deadline passed while the page was closed, you land on the next phase, paused.',
+    a: 'No. This is a web page, not a background service. Your place in the current interval is saved, so reopening the page resumes a running countdown that has not yet expired. If the deadline passed while the page was closed, you land on the next phase, waiting for you to press Start.',
   },
   {
     q: 'Why did my reminder arrive late?',
-    a: 'Browsers throttle timers in hidden tabs to save battery, sometimes to one wake-up per minute. The countdown you see is always correct because it is derived from a fixed end timestamp, but the alert can be delayed. Keep the tab visible, or pin it, if you need the reminder exactly on time.',
+    a: 'Browsers throttle timers in hidden tabs to save battery, sometimes to one wake-up per minute. The countdown you see is always correct because it is derived from a fixed end timestamp, but the alert can be delayed. Screen locking and device sleep can suspend reminders for longer, with no guaranteed maximum delay. Keep the page visible for the best chance of a timely reminder; pinning it does not prevent throttling.',
   },
   {
     q: 'Are my stats uploaded anywhere?',
@@ -150,8 +150,9 @@ const jsonLd = [
         </li>
       </ul>
       <p>
-        On iPhone and iPad, web notifications only work after you add the page to your Home Screen.
-        The full-screen reminder and the sound work regardless, which is why they are the default.
+        Mobile browser notifications may be unavailable, including on iPhone and iPad. Adding this
+        page to your Home Screen does not guarantee support. Keep the page visible for the
+        full-screen reminder. Sound requires interaction and may be blocked or muted.
       </p>
 
       <h2>Keyboard shortcuts</h2>

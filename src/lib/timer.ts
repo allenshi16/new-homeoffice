@@ -58,6 +58,11 @@ export class Timer {
     return phase === 'focus' ? this.opts.focusMs : this.opts.breakMs;
   }
 
+  getTiming(): { focusMs: number; breakMs: number; autoContinue: boolean } {
+    const { focusMs, breakMs, autoContinue } = this.opts;
+    return { focusMs, breakMs, autoContinue };
+  }
+
   snapshot(): TimerSnapshot {
     return {
       status: this.status,
