@@ -11,6 +11,10 @@
 # www -> apex is NOT expressible in this file (no hostname matching). It lives
 # in a zone-level Redirect Rule, with www kept as a proxied DNS record only.
 
+# Legacy sitemap alias: Astro generates /sitemap-index.xml; 301 keeps old GSC
+# and external crawler requests to /sitemap.xml from returning 404.
+/sitemap.xml                   /sitemap-index.xml         301
+
 # Homepage
 /en                            /                          301
 /en/                           /                          301
@@ -25,6 +29,7 @@
 /tools                         /tools/break-timer         301
 
 # Color temperature, rebuilt at a keyword-matched URL
+/tools/color-temperature       /color-temperature-chart   301
 /en/tools/color-temperature    /color-temperature-chart   301
 /zh/tools/color-temperature    /color-temperature-chart   301
 
@@ -46,6 +51,7 @@
 /en/tools/                     /tools/break-timer         301
 /zh/tools/                     /tools/break-timer         301
 /tools/                        /tools/break-timer         301
+/tools/color-temperature/      /color-temperature-chart   301
 /en/tools/color-temperature/   /color-temperature-chart   301
 /zh/tools/color-temperature/   /color-temperature-chart   301
 /en/privacy/                   /privacy                   301
