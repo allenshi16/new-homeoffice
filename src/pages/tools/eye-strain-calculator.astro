@@ -1,0 +1,478 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqJsonLd } from '../../lib/faq';
+import { SITE } from '../../lib/site';
+import { DEFAULT_INPUT, evaluateEyeStrain } from '../../lib/eye-strain';
+
+const title = 'Screen Eye-Strain Risk Calculator & 20-20-20 Break Planner';
+const description =
+  'Free browser-based screen eye-strain risk calculator and 20-20-20 break planner. Score daily screen hours, viewing distance, glare, break habits and evening use — transparent formula, no sign-up, not medical advice.';
+const updated = '2026-12-04';
+const initial = evaluateEyeStrain(DEFAULT_INPUT);
+
+const faqs = [
+  {
+    q: 'Is this eye-strain calculator a medical diagnosis?',
+    a: 'No. It is a transparent ergonomic self-check that weights five modifiable desk and habit factors — daily screen hours, viewing distance, lighting/glare, break frequency and evening use — to suggest practical break and setup adjustments. It cannot diagnose eye conditions or replace an examination by an optometrist or ophthalmologist.',
+  },
+  {
+    q: 'How is the ergonomic load score calculated?',
+    a: 'The score runs from 0 to 100 using fixed, visible weights: daily screen time (up to 25 points), viewing distance (up to 20), ambient lighting and glare (up to 20), current break frequency (up to 20), and evening low-light use (up to 15). Scores 0–29 are grouped as Low, 30–59 as Moderate, and 60–100 as High ergonomic load.',
+  },
+  {
+    q: 'Does a lower score mean I do not need an eye exam?',
+    a: 'No. Even a well-arranged desk will not compensate for an outdated prescription, uncorrected astigmatism, presbyopia or underlying dry eye disease. Book an eye exam if you have recurring headaches, blurred or double vision, or eye pain most days.',
+  },
+  {
+    q: 'Do blue-light-blocking glasses lower eye-strain risk?',
+    a: 'The American Academy of Ophthalmology states there is no evidence that blue light from screens damages the eye and does not recommend blue-light glasses for digital eye strain. Viewing distance, lighting contrast, glare control, full blinking and regular breaks are the practical levers.',
+  },
+  {
+    q: 'Are my calculator answers uploaded or saved to a server?',
+    a: 'No. Every calculation runs locally in your browser with JavaScript. Nothing is uploaded, tracked or tied to an account.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Screen Eye-Strain Risk Calculator & 20-20-20 Break Planner',
+    url: `${SITE.origin}/tools/eye-strain-calculator`,
+    description,
+    dateModified: updated,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript for live updates; baseline summary and scoring table are available without JavaScript.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Eye-Strain Calculator', item: `${SITE.origin}/tools/eye-strain-calculator` },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base title={title} description={description} path="/tools/eye-strain-calculator" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">Eye-Strain Calculator</li>
+      </ol>
+    </nav>
+
+    <div class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Screen Eye-Strain Risk Calculator &amp; 20-20-20 Break Planner
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        Estimate how your daily screen hours, viewing distance, glare, break habits and evening
+        viewing add up — then get a factor-by-factor breakdown and a practical 20-20-20 break
+        schedule. Runs locally in your browser with no sign-up.
+      </p>
+      <p class="mt-3 text-sm text-muted">
+        Updated <time datetime={updated}>4 December 2026</time> &middot; Transparent 0–100 ergonomic heuristic &middot; Not medical advice
+      </p>
+
+      <div class="card mt-6 p-4 sm:p-5 border-l-4" style="border-left-color: var(--amber)">
+        <p class="text-sm leading-relaxed">
+          <strong>Non-medical disclaimer:</strong> This tool estimates modifiable screen-ergonomics
+          load for break planning only. It is <strong>not a medical diagnosis</strong> and does not
+          replace an eye exam by a licensed optometrist or ophthalmologist.
+        </p>
+      </div>
+    </div>
+
+    <section class="mt-8 grid gap-6 lg:grid-cols-12 items-start" aria-labelledby="calc-heading">
+      <form
+        id="eye-strain-form"
+        class="card p-6 sm:p-7 lg:col-span-5 space-y-5"
+        aria-describedby="calc-note"
+      >
+        <h2 id="calc-heading" class="text-xl font-bold tracking-tight">Your screen setup</h2>
+
+        <div>
+          <div class="flex items-baseline justify-between gap-2">
+            <label for="daily-hours" class="text-sm font-semibold">Daily screen time</label>
+            <output for="daily-hours" id="daily-hours-out" class="tnum text-sm font-semibold text-accent">
+              {DEFAULT_INPUT.dailyHours} hours / day
+            </output>
+          </div>
+          <input
+            id="daily-hours"
+            name="dailyHours"
+            type="range"
+            min="1"
+            max="14"
+            step="1"
+            value={DEFAULT_INPUT.dailyHours}
+            class="mt-2 w-full accent-[var(--accent)]"
+          />
+          <div class="mt-1 flex justify-between text-xs text-muted tnum">
+            <span>1 h</span>
+            <span>8 h</span>
+            <span>14 h</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="viewing-distance" class="block text-sm font-semibold">Viewing distance</label>
+          <select
+            id="viewing-distance"
+            name="viewingDistance"
+            class="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-ink"
+          >
+            <option value="far">Arm’s length or farther (~25+ in / 63+ cm)</option>
+            <option value="medium" selected>Closer than arm’s length (~18–24 in / 45–60 cm)</option>
+            <option value="close">Close laptop or phone posture (&lt;18 in / &lt;45 cm)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="lighting-glare" class="block text-sm font-semibold">Ambient lighting &amp; glare</label>
+          <select
+            id="lighting-glare"
+            name="lightingGlare"
+            class="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-ink"
+          >
+            <option value="balanced">Balanced room light, no direct screen glare</option>
+            <option value="moderate" selected>Some glare or noticeable brightness mismatch</option>
+            <option value="harsh">Strong window/overhead glare or dark room + bright screen</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="break-habit" class="block text-sm font-semibold">Current visual break habit</label>
+          <select
+            id="break-habit"
+            name="breakHabit"
+            class="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-ink"
+          >
+            <option value="every20">Every ~20 minutes (20-20-20 or similar)</option>
+            <option value="hourly" selected>Every 45–60 minutes</option>
+            <option value="rare">Every 2+ hours or rarely look away</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="night-use" class="block text-sm font-semibold">Evening / low-light screen use</label>
+          <select
+            id="night-use"
+            name="nightUse"
+            class="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-ink"
+          >
+            <option value="none">Minimal after sunset, or warm ambient room light</option>
+            <option value="some" selected>1–2 hours in the evening</option>
+            <option value="heavy">2+ hours late at night or in a dark room</option>
+          </select>
+        </div>
+
+        <p id="calc-note" class="text-xs text-muted leading-relaxed">
+          All calculations happen locally in your browser. Nothing is stored on a server.
+        </p>
+      </form>
+
+      <div class="lg:col-span-7 space-y-6" aria-live="polite" id="calc-results">
+        <div class="card p-6 sm:p-7">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                Ergonomic load index (not a clinical score)
+              </p>
+              <p id="result-band" class="mt-1 text-2xl font-bold tracking-tight">
+                {initial.bandLabel}
+              </p>
+            </div>
+            <p class="tnum text-3xl font-bold text-accent">
+              <span id="result-score">{initial.score}</span><span class="text-base font-medium text-muted"> / 100</span>
+            </p>
+          </div>
+          <p id="result-summary" class="mt-3 text-sm text-muted leading-relaxed">
+            {initial.summary}
+          </p>
+
+          <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-lg border border-line bg-surface-2 p-3.5">
+              <p class="text-xs uppercase tracking-[0.1em] text-muted">Target 20-20-20 resets</p>
+              <p id="result-microbreaks" class="mt-1 tnum text-lg font-semibold">
+                ~{initial.dailyMicroBreaks} micro-breaks / day
+              </p>
+            </div>
+            <div class="rounded-lg border border-line bg-surface-2 p-3.5">
+              <p class="text-xs uppercase tracking-[0.1em] text-muted">Suggested timer preset</p>
+              <p id="result-preset" class="mt-1 tnum text-lg font-semibold">
+                {initial.recommendedPreset}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="/tools/break-timer" class="btn btn-primary">Start Break Timer</a>
+            <a href="/20-20-20-rule" class="btn btn-ghost">Read the 20-20-20 Rule Guide</a>
+            <a href="/color-temperature-chart" class="btn btn-ghost">Check Desk Lighting</a>
+          </div>
+        </div>
+
+        <div class="card p-6 sm:p-7">
+          <h3 class="text-lg font-bold tracking-tight">Factor breakdown</h3>
+          <p class="mt-1 text-sm text-muted">
+            Each input contributes a fixed number of points so you can see which setup change matters most.
+          </p>
+          <ul id="factor-list" class="mt-4 divide-y divide-line">
+            {
+              initial.factors.map((f) => (
+                <li class="py-3.5 first:pt-0 last:pb-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="font-semibold text-sm">{f.label}</span>
+                    <span class="tnum text-xs font-semibold text-muted">
+                      {f.points} / {f.maxPoints} pts &middot; {f.level}
+                    </span>
+                  </div>
+                  <p class="mt-1 text-sm text-muted leading-relaxed">{f.action}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="card p-6 sm:p-7 prose max-w-none">
+          <h3 class="!mt-0">Your 20-20-20 break &amp; blink rhythm</h3>
+          <table class="stack mt-3">
+            <thead>
+              <tr>
+                <th scope="col">Habit</th>
+                <th scope="col">Suggested cadence</th>
+                <th scope="col">What it addresses</th>
+              </tr>
+            </thead>
+            <tbody id="plan-rows">
+              {
+                initial.plan.map((row) => (
+                  <tr>
+                    <td data-label="Habit"><strong>{row.rhythm}</strong></td>
+                    <td data-label="Suggested cadence">{row.cadence}</td>
+                    <td data-label="What it addresses">{row.purpose}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="mt-16 max-w-content prose">
+      <h2 id="method">How this calculator works (transparent weights)</h2>
+      <p>
+        There is no universal clinical formula for digital eye-strain risk. Rather than hiding a
+        proprietary number behind a black box, this planner adds five observable ergonomic factors
+        drawn from public workplace and ophthalmology guidance:
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Factor</th>
+            <th scope="col">Max points</th>
+            <th scope="col">Why it is included</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Factor"><strong>Daily screen time</strong></td>
+            <td data-label="Max points" class="tnum">25</td>
+            <td data-label="Why it is included">Longer daily duration extends sustained near focus and reduced blink periods.</td>
+          </tr>
+          <tr>
+            <td data-label="Factor"><strong>Viewing distance</strong></td>
+            <td data-label="Max points" class="tnum">20</td>
+            <td data-label="Why it is included">Closer viewing increases ciliary-muscle accommodation demand compared with ~20–28 in (arm’s length).</td>
+          </tr>
+          <tr>
+            <td data-label="Factor"><strong>Lighting &amp; glare</strong></td>
+            <td data-label="Max points" class="tnum">20</td>
+            <td data-label="Why it is included">Direct reflections and harsh screen-to-room contrast force squinting and visual fatigue.</td>
+          </tr>
+          <tr>
+            <td data-label="Factor"><strong>Break frequency</strong></td>
+            <td data-label="Max points" class="tnum">20</td>
+            <td data-label="Why it is included">Unbroken stretches suppress full blinking and prevent focusing muscles from relaxing.</td>
+          </tr>
+          <tr>
+            <td data-label="Factor"><strong>Evening / low-light use</strong></td>
+            <td data-label="Max points" class="tnum">15</td>
+            <td data-label="Why it is included">High-contrast viewing in dim rooms late in the day compounds end-of-day eye fatigue.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="limits">Scope, limits, and when to see an eye doctor</h2>
+      <p>
+        This planner focuses strictly on desk ergonomics and break scheduling. It does not measure
+        visual acuity, tear-film stability, binocular vision, or prescription accuracy.
+      </p>
+      <ul>
+        <li>
+          <strong>Persistent symptoms need an exam.</strong> Book an appointment with an optometrist
+          or ophthalmologist if you experience daily eye pain, frequent headaches, blurred or double
+          vision, or difficulty refocusing after stepping away from the screen.
+        </li>
+        <li>
+          <strong>Urgent warning signs.</strong> Sudden vision loss, flashes of light, or a sudden
+          shower of new floaters require same-day medical evaluation, not a break timer.
+        </li>
+        <li>
+          <strong>Pair breaks with setup fixes.</strong> Read our <a href="/20-20-20-rule">20-20-20 rule guide</a> for what research does and does not show, use the <a href="/tools/break-timer">Break Timer</a> to automate reminders, or adjust desk lighting with the <a href="/color-temperature-chart">Color Temperature Chart</a>.
+        </li>
+      </ul>
+
+      <h2 id="sources">Sources</h2>
+      <ul>
+        <li>
+          American Academy of Ophthalmology (AAO). <a href="https://www.aao.org/eye-health/tips-prevention/computer-usage" rel="noopener">"Computers, Digital Devices, and Eye Strain."</a> Guidance on viewing distance (~25 inches), downward gaze angle, blinking, glare reduction, and blue-light glasses.
+        </li>
+        <li>
+          Occupational Safety and Health Administration (OSHA). <a href="https://www.osha.gov/etools/computer-workstations/components/monitors" rel="noopener">"Computer Workstations eTool — Monitors."</a> Workplace recommendations for monitor distance (20–40 inches), positioning, and lighting glare control.
+        </li>
+        <li>
+          NIOSH / CDC. <a href="https://www.cdc.gov/niosh/ergonomics/about/index.html" rel="noopener">"About Ergonomics and Musculoskeletal Disorders."</a> Workplace ergonomics principles for workstation setup and rest breaks.
+        </li>
+        <li>
+          Mayo Clinic. <a href="https://www.mayoclinic.org/diseases-conditions/eyestrain/diagnosis-treatment/drc-20372403" rel="noopener">"Eyestrain — Diagnosis and treatment."</a> Practical guidance including the 20-20-20 rule, lighting adjustment, and when to seek eye care.
+        </li>
+        <li>
+          Talens-Estarelles C, Cerviño A, García-Lázaro S, Fogelton A, Sheppard A, Wolffsohn JS. <a href="https://pubmed.ncbi.nlm.nih.gov/35963776/" rel="noopener">"The effects of breaks on digital eye strain, dry eye and binocular vision: Testing the 20-20-20 rule."</a> <em>Contact Lens and Anterior Eye</em>. 2023;46(2):101744. PMID 35963776.
+        </li>
+      </ul>
+    </div>
+
+    <div class="max-w-content">
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import {
+    evaluateEyeStrain,
+    type BreakHabit,
+    type LightingGlare,
+    type NightUse,
+    type ViewingDistance,
+  } from '../../lib/eye-strain';
+
+  const form = document.getElementById('eye-strain-form') as HTMLFormElement | null;
+  const hoursInput = document.getElementById('daily-hours') as HTMLInputElement | null;
+  const hoursOut = document.getElementById('daily-hours-out');
+  const distanceSelect = document.getElementById('viewing-distance') as HTMLSelectElement | null;
+  const lightingSelect = document.getElementById('lighting-glare') as HTMLSelectElement | null;
+  const breakSelect = document.getElementById('break-habit') as HTMLSelectElement | null;
+  const nightSelect = document.getElementById('night-use') as HTMLSelectElement | null;
+
+  const scoreEl = document.getElementById('result-score');
+  const bandEl = document.getElementById('result-band');
+  const summaryEl = document.getElementById('result-summary');
+  const microBreaksEl = document.getElementById('result-microbreaks');
+  const presetEl = document.getElementById('result-preset');
+  const factorList = document.getElementById('factor-list');
+  const planRows = document.getElementById('plan-rows');
+
+  function render() {
+    if (
+      !hoursInput ||
+      !distanceSelect ||
+      !lightingSelect ||
+      !breakSelect ||
+      !nightSelect ||
+      !hoursOut ||
+      !scoreEl ||
+      !bandEl ||
+      !summaryEl ||
+      !microBreaksEl ||
+      !presetEl ||
+      !factorList ||
+      !planRows
+    ) {
+      return;
+    }
+
+    const dailyHours = Number(hoursInput.value);
+    hoursOut.textContent = `${dailyHours} ${dailyHours === 1 ? 'hour' : 'hours'} / day`;
+
+    const result = evaluateEyeStrain({
+      dailyHours,
+      viewingDistance: distanceSelect.value as ViewingDistance,
+      lightingGlare: lightingSelect.value as LightingGlare,
+      breakHabit: breakSelect.value as BreakHabit,
+      nightUse: nightSelect.value as NightUse,
+    });
+
+    scoreEl.textContent = String(result.score);
+    bandEl.textContent = result.bandLabel;
+    summaryEl.textContent = result.summary;
+    microBreaksEl.textContent = `~${result.dailyMicroBreaks} micro-breaks / day`;
+    presetEl.textContent = result.recommendedPreset;
+
+    factorList.replaceChildren(
+      ...result.factors.map((f) => {
+        const li = document.createElement('li');
+        li.className = 'py-3.5 first:pt-0 last:pb-0';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-baseline justify-between gap-2';
+
+        const label = document.createElement('span');
+        label.className = 'font-semibold text-sm';
+        label.textContent = f.label;
+
+        const pts = document.createElement('span');
+        pts.className = 'tnum text-xs font-semibold text-muted';
+        pts.textContent = `${f.points} / ${f.maxPoints} pts · ${f.level}`;
+
+        header.append(label, pts);
+
+        const action = document.createElement('p');
+        action.className = 'mt-1 text-sm text-muted leading-relaxed';
+        action.textContent = f.action;
+
+        li.append(header, action);
+        return li;
+      }),
+    );
+
+    planRows.replaceChildren(
+      ...result.plan.map((row) => {
+        const tr = document.createElement('tr');
+
+        const td1 = document.createElement('td');
+        td1.setAttribute('data-label', 'Habit');
+        const strong = document.createElement('strong');
+        strong.textContent = row.rhythm;
+        td1.append(strong);
+
+        const td2 = document.createElement('td');
+        td2.setAttribute('data-label', 'Suggested cadence');
+        td2.textContent = row.cadence;
+
+        const td3 = document.createElement('td');
+        td3.setAttribute('data-label', 'What it addresses');
+        td3.textContent = row.purpose;
+
+        tr.append(td1, td2, td3);
+        return tr;
+      }),
+    );
+  }
+
+  form?.addEventListener('input', render);
+  form?.addEventListener('change', render);
+  render();
+</script>

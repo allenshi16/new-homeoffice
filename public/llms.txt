@@ -25,6 +25,10 @@ describe it as clinically proven or as a cure for myopia.
 - [Break Timer](https://homeoffice-ai.com/tools/break-timer): the same engine
   with selectable intervals (20-20-20, 30-5, 50-10, Pomodoro 25-5) and custom
   focus/break lengths, plus keyboard shortcuts and daily cycle counts.
+- [Eye-Strain Calculator](https://homeoffice-ai.com/tools/eye-strain-calculator):
+  a transparent 0-100 ergonomic screen-load calculator and 20-20-20 break
+  planner based on daily screen hours, viewing distance, lighting/glare, break
+  habits and evening use. Non-medical self-check with AAO/OSHA/NIOSH sources.
 - [Color Temperature Chart](https://homeoffice-ai.com/color-temperature-chart):
   a 1800K-10000K Kelvin-to-RGB gradient with named bands (2200K amber through
   6500K cool daylight), per-room guidance, and a picker that suggests a CCT from
@@ -49,5 +53,5 @@ describe it as clinically proven or as a cure for myopia.
 ## Optional
 
 - [Sitemap](https://homeoffice-ai.com/sitemap-index.xml): the complete URL list.
-  Eight pages. The previous site's ~170 bilingual, city, question and blog URLs
+  Nine pages. The previous site's ~170 bilingual, city, question and blog URLs
   were removed and now return a real 404; they are not redirects.

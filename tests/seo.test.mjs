@@ -18,6 +18,7 @@ const EXPECTED_ROUTES = [
   '/privacy',
   '/terms',
   '/tools/break-timer',
+  '/tools/eye-strain-calculator',
 ];
 
 function parseRedirects(filePath) {
@@ -72,6 +73,10 @@ test('_redirects rules are valid, loop-free, and cover legacy sitemap and color-
   assert.equal(bySource.get('/tools/color-temperature/')?.target, '/color-temperature-chart');
   assert.equal(bySource.get('/en/tools/break-timer')?.target, '/tools/break-timer');
   assert.equal(bySource.get('/tools')?.target, '/tools/break-timer');
+  assert.equal(bySource.get('/en/tools/eye-strain-calculator')?.target, '/tools/eye-strain-calculator');
+  assert.equal(bySource.get('/zh/tools/eye-strain-calculator')?.target, '/tools/eye-strain-calculator');
+  assert.equal(bySource.get('/en/tools/eye-strain-calculator/')?.target, '/tools/eye-strain-calculator');
+  assert.equal(bySource.get('/zh/tools/eye-strain-calculator/')?.target, '/tools/eye-strain-calculator');
   assert.equal(bySource.has('/tools/eye-strain-calculator'), false);
 });
 
@@ -126,4 +131,14 @@ test('built dist sitemap, canonicals, OG URLs, redirect targets, and internal li
   const notFoundHtml = fs.readFileSync(path.join(distDir, '404.html'), 'utf8');
   assert.ok(notFoundHtml.includes('<meta name="robots" content="noindex, follow">'));
   assert.equal(locs.some((loc) => loc.endsWith('/404')), false);
+
+  const calcHtml = fs.readFileSync(routeToDistFile('/tools/eye-strain-calculator'), 'utf8');
+  assert.match(calcHtml, /<title>Screen Eye-Strain Risk Calculator &amp; 20-20-20 Break Planner \| HomeOffice Tools<\/title>/);
+  assert.match(calcHtml, /<meta name="description" content="[^"]*not medical advice[^"]*">/i);
+  assert.ok(calcHtml.includes('"@type":"WebApplication"'));
+  assert.ok(calcHtml.includes('"@type":"FAQPage"'));
+  assert.ok(calcHtml.includes('datetime="2026-12-04"'));
+  assert.match(calcHtml, /not a medical diagnosis/i);
+  assert.ok(calcHtml.includes('href="/tools/break-timer"'));
+  assert.ok(calcHtml.includes('href="/20-20-20-rule"'));
 });

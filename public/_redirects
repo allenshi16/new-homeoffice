@@ -24,6 +24,8 @@
 # The surviving tool, plus the old tools index
 /en/tools/break-timer          /tools/break-timer         301
 /zh/tools/break-timer          /tools/break-timer         301
+/en/tools/eye-strain-calculator /tools/eye-strain-calculator 301
+/zh/tools/eye-strain-calculator /tools/eye-strain-calculator 301
 /en/tools                      /tools/break-timer         301
 /zh/tools                      /tools/break-timer         301
 /tools                         /tools/break-timer         301
@@ -48,6 +50,8 @@
 # so legacy slash forms would otherwise 404 instead of redirecting.
 /en/tools/break-timer/         /tools/break-timer         301
 /zh/tools/break-timer/         /tools/break-timer         301
+/en/tools/eye-strain-calculator/ /tools/eye-strain-calculator 301
+/zh/tools/eye-strain-calculator/ /tools/eye-strain-calculator 301
 /en/tools/                     /tools/break-timer         301
 /zh/tools/                     /tools/break-timer         301
 /tools/                        /tools/break-timer         301
