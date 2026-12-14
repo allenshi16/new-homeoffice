@@ -29,6 +29,10 @@ describe it as clinically proven or as a cure for myopia.
   a transparent 0-100 ergonomic screen-load calculator and 20-20-20 break
   planner based on daily screen hours, viewing distance, lighting/glare, break
   habits and evening use. Non-medical self-check with AAO/OSHA/NIOSH sources.
+- [Focus Noise Generator](https://homeoffice-ai.com/tools/noise-generator):
+  live Web Audio API synthesis for brown (-6 dB/oct), pink (-3 dB/oct), white
+  (0 dB/oct) and green (~500 Hz bandpass) noise with independent mix sliders
+  and a 20/25/45/60-minute auto fade-out timer. Offline-ready, no audio files.
 - [Color Temperature Chart](https://homeoffice-ai.com/color-temperature-chart):
   a 1800K-10000K Kelvin-to-RGB gradient with named bands (2200K amber through
   6500K cool daylight), per-room guidance, and a picker that suggests a CCT from
@@ -53,5 +57,5 @@ describe it as clinically proven or as a cure for myopia.
 ## Optional
 
 - [Sitemap](https://homeoffice-ai.com/sitemap-index.xml): the complete URL list.
-  Nine pages. The previous site's ~170 bilingual, city, question and blog URLs
+  Ten pages. The previous site's ~170 bilingual, city, question and blog URLs
   were removed and now return a real 404; they are not redirects.

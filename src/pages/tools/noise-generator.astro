@@ -1,0 +1,649 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqJsonLd } from '../../lib/faq';
+import { SITE } from '../../lib/site';
+import {
+  DEFAULT_LEVELS,
+  DEFAULT_MASTER_VOLUME,
+  NOISE_PRESETS,
+  NOISE_SPECS,
+  TIMER_MINUTES_OPTIONS,
+} from '../../lib/noise';
+
+const title = 'Brown, Pink, White & Green Noise Generator — Free Focus Audio';
+const description =
+  'Free browser-based brown, pink, white and green noise generator synthesized live with Web Audio API. Mix four acoustic noise colors with a 20/25/45/60-minute fade-out timer — no downloads, no sign-up, offline-ready.';
+const updated = '2026-12-14';
+
+const faqs = [
+  {
+    q: 'What is the difference between brown, pink, white and green noise?',
+    a: 'They differ in how sound energy is distributed across frequencies. White noise is flat (0 dB/octave), pink noise drops 3 dB per octave so each octave carries equal energy, brown noise drops 6 dB per octave for a deeper low-frequency rumble, and green noise emphasizes mid-range frequencies around 500 Hz.',
+  },
+  {
+    q: 'Does this noise generator download audio files or stream from a server?',
+    a: 'No. Every sound is synthesized mathematically in your browser using the Web Audio API. There are no MP3 loops to download, no server round-trips, and once the page is loaded it works offline.',
+  },
+  {
+    q: 'Why does playback stop or require a click first?',
+    a: 'Modern browsers block audio autoplay until you click or press a key. On phones and some laptops, locking the screen or switching to a suspended background tab can pause Web Audio playback to save battery — keeping the tab open in a desktop browser gives the most reliable playback.',
+  },
+  {
+    q: 'How should I pair this with the 20-20-20 eye-break rule?',
+    a: 'Select the 20-minute timer preset so the audio gently fades out after 20 minutes as a cue to look 20 feet away for 20 seconds, or leave the noise running continuously and run our Break Timer in a second tab for recurring visual break alerts.',
+  },
+  {
+    q: 'Is brown or pink noise a medical treatment for tinnitus, ADHD or insomnia?',
+    a: 'No. Background noise can make sudden environmental sounds less distracting for some people, but this tool is a general focus and sound-masking utility — not a medical device or treatment. Keep headphone volume moderate and consult a qualified clinician for tinnitus, hearing concerns or persistent sleep problems.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Brown, Pink, White & Green Noise Generator',
+    url: `${SITE.origin}/tools/noise-generator`,
+    description,
+    dateModified: updated,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript and Web Audio API for live sound synthesis.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Noise Generator', item: `${SITE.origin}/tools/noise-generator` },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base title={title} description={description} path="/tools/noise-generator" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">Noise Generator</li>
+      </ol>
+    </nav>
+
+    <div class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Brown, Pink, White &amp; Green Noise Generator
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        Synthesize and mix brown, pink, white and green noise live in your browser using the Web
+        Audio API. Zero audio downloads, zero tracking, soft fade-in/fade-out, and an optional
+        focus timer that fades out automatically.
+      </p>
+      <p class="mt-3 text-sm text-muted">
+        Updated <time datetime={updated}>14 December 2026</time> &middot; Runs locally via Web Audio API &middot; Works offline once loaded
+      </p>
+
+      <div class="card mt-6 p-4 sm:p-5 border-l-4" style="border-left-color: var(--amber)">
+        <p class="text-sm leading-relaxed">
+          <strong>Safe listening &amp; non-medical notice:</strong> Keep headphone and speaker
+          volume at a comfortable, moderate level — prolonged loud playback can damage hearing. This
+          is a general sound-masking utility, <strong>not a medical treatment</strong> for tinnitus,
+          sleep disorders or attention conditions.
+        </p>
+      </div>
+    </div>
+
+    <section class="mt-8 max-w-3xl card p-6 sm:p-8" aria-labelledby="mixer-heading">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="mixer-heading" class="text-xl font-bold tracking-tight">Live noise mixer</h2>
+          <p id="audio-status" class="mt-1 text-sm text-muted" role="status" aria-live="polite">
+            Ready. Press Play to synthesize audio locally.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="play-toggle" class="btn btn-primary min-w-[7rem]">
+            Play
+          </button>
+          <button type="button" id="mute-toggle" class="btn btn-ghost" aria-pressed="false">
+            Mute
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Quick presets</p>
+        <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Noise presets">
+          {
+            NOISE_PRESETS.map((preset, idx) => (
+              <button
+                type="button"
+                data-preset={preset.id}
+                class:list={[
+                  'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
+                  idx === 0
+                    ? 'border-accent bg-accent text-accent-ink'
+                    : 'border-line bg-bg text-ink hover:bg-surface-2',
+                ]}
+              >
+                {preset.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-lg border border-line bg-surface-2 p-4">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="master-volume" class="text-sm font-semibold">Master volume</label>
+          <output id="master-volume-out" for="master-volume" class="tnum text-sm font-semibold text-accent">
+            {DEFAULT_MASTER_VOLUME}%
+          </output>
+        </div>
+        <input
+          id="master-volume"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={DEFAULT_MASTER_VOLUME}
+          class="mt-2 w-full accent-[var(--accent)]"
+        />
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          NOISE_SPECS.map((spec) => (
+            <div class="rounded-lg border border-line p-4">
+              <div class="flex items-baseline justify-between gap-2">
+                <label for={`slider-${spec.id}`} class="text-sm font-semibold">
+                  {spec.name}
+                  <span class="ml-1.5 text-xs font-normal text-muted">{spec.slope}</span>
+                </label>
+                <output
+                  id={`out-${spec.id}`}
+                  for={`slider-${spec.id}`}
+                  class="tnum text-sm font-semibold text-accent"
+                >
+                  {DEFAULT_LEVELS[spec.id]}%
+                </output>
+              </div>
+              <input
+                id={`slider-${spec.id}`}
+                data-channel={spec.id}
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value={DEFAULT_LEVELS[spec.id]}
+                class="mt-2.5 w-full accent-[var(--accent)]"
+              />
+              <p class="mt-2 text-xs text-muted leading-relaxed">{spec.character}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-6 border-t border-line pt-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Auto fade-out timer</p>
+            <p class="text-xs text-muted">
+              Fades out smoothly over the final 6 seconds. Use 20 min to match a 20-20-20 eye break.
+            </p>
+          </div>
+          <p id="timer-display" class="tnum text-xl font-bold text-accent">Continuous</p>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Session timer">
+          {
+            TIMER_MINUTES_OPTIONS.map((mins, idx) => (
+              <button
+                type="button"
+                data-timer={mins}
+                class:list={[
+                  'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors tnum',
+                  idx === 0
+                    ? 'border-accent bg-accent text-accent-ink'
+                    : 'border-line bg-bg text-ink hover:bg-surface-2',
+                ]}
+              >
+                {mins === 0 ? 'Continuous' : mins === 20 ? '20 min (20-20-20)' : `${mins} min`}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="/tools/break-timer" class="btn btn-ghost text-sm">Open Break Timer (20-20-20 &amp; Pomodoro)</a>
+          <a href="/tools/eye-strain-calculator" class="btn btn-ghost text-sm">Check Eye-Strain Risk</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="mt-16 max-w-content prose">
+      <h2 id="comparison">Brown, pink, white &amp; green noise comparison</h2>
+      <p>
+        Each noise color shapes the same underlying random signal with a different frequency slope.
+        Choosing between them is mostly about which background sounds you want to mask and which
+        tone feels least tiring over an hour of desk work.
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Noise color</th>
+            <th scope="col">Spectral profile</th>
+            <th scope="col">Typical desk / masking use</th>
+            <th scope="col">Limitations</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            NOISE_SPECS.map((spec) => (
+              <tr>
+                <td data-label="Noise color"><strong>{spec.name}</strong></td>
+                <td data-label="Spectral profile" class="tnum">{spec.slope}</td>
+                <td data-label="Typical desk / masking use">{spec.officeUse}</td>
+                <td data-label="Limitations">{spec.limits}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <h2 id="how-to-use">How to mix for a home office</h2>
+      <ol>
+        <li>
+          <strong>Start low and raise slowly.</strong> Keep master volume around 30–50% at first.
+          Effective sound masking only needs to soften abrupt contrast, not drown out the room.
+        </li>
+        <li>
+          <strong>Pick a base color, then blend if needed.</strong> Start with Brown Noise for a
+          warm low-end floor; add 20–35% Pink or Green Noise if nearby speech or keyboard clicks
+          still cut through.
+        </li>
+        <li>
+          <strong>Pair audio with visual breaks.</strong> Deep focus makes it easy to forget to
+          blink. Set the <strong>20 min (20-20-20)</strong> timer for a soft fade-out cue, or run
+          our <a href="/tools/break-timer">Break Timer</a> alongside continuous audio. Read our
+          <a href="/20-20-20-rule">20-20-20 rule guide</a> for why distance breaks matter.
+        </li>
+      </ol>
+
+      <h2 id="compatibility">Browser compatibility &amp; background playback</h2>
+      <ul>
+        <li>
+          <strong>Real-time local synthesis:</strong> Uses the standard Web Audio API
+          (<code>AudioContext</code>, seamless crossfaded noise buffers, and a 500 Hz
+          <code>BiquadFilterNode</code> for green noise). Works in modern Chrome, Edge, Firefox and
+          Safari without downloading audio tracks.
+        </li>
+        <li>
+          <strong>Autoplay policy:</strong> Browsers require a direct click or tap before audio can
+          start. Pressing <kbd>Space</kbd> toggles Play/Pause when focus is not inside a slider.
+        </li>
+        <li>
+          <strong>Background tabs and mobile screen lock:</strong> Desktop browsers generally keep
+          Web Audio running in background tabs, though aggressive tab-sleeping or battery savers may
+          pause it. Mobile browsers (especially iOS Safari) often suspend Web Audio when the screen
+          locks or when you switch apps.
+        </li>
+      </ul>
+
+      <h2 id="safety">Safe listening &amp; scope</h2>
+      <p>
+        World Health Organization (WHO) and NIOSH occupational noise guidance emphasize that both
+        sound level and duration matter for hearing safety. If you use headphones for several hours
+        a day, keep playback comfortably below conversational volume and take quiet breaks.
+      </p>
+      <p>
+        This generator is a practical acoustic focus tool. It makes no clinical claims for curing
+        insomnia, treating ADHD, or resolving tinnitus — consult an audiologist or physician for
+        persistent hearing or sleep symptoms.
+      </p>
+
+      <h2>Related tools &amp; guides</h2>
+      <ul>
+        <li><a href="/">20-20-20 Timer</a> — simple one-button eye break timer on the homepage.</li>
+        <li><a href="/tools/break-timer">Break Timer</a> — 20-20-20, 30/5, 50/10, Pomodoro and custom intervals.</li>
+        <li><a href="/tools/eye-strain-calculator">Eye-Strain Risk Calculator</a> — score screen hours, distance and glare to plan breaks.</li>
+        <li><a href="/color-temperature-chart">Color Temperature Chart</a> — match desk lighting to the time of day.</li>
+      </ul>
+    </div>
+
+    <div class="max-w-content">
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import {
+    DEFAULT_LEVELS,
+    DEFAULT_MASTER_VOLUME,
+    FADE_IN_SECONDS,
+    FADE_OUT_SECONDS,
+    GREEN_FILTER_SPEC,
+    NOISE_KINDS,
+    NOISE_PRESETS,
+    TIMER_FADE_SECONDS,
+    channelGain,
+    clampPct,
+    createSessionTimer,
+    fillNoiseBuffer,
+    formatCountdown,
+    getRemainingMs,
+    isTimerExpired,
+    shouldStartTimerFade,
+    type NoiseKind,
+    type NoiseLevels,
+    type SessionTimerState,
+    type TimerMinutes,
+  } from '../../lib/noise';
+
+  const playBtn = document.getElementById('play-toggle') as HTMLButtonElement | null;
+  const muteBtn = document.getElementById('mute-toggle') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('audio-status');
+  const masterSlider = document.getElementById('master-volume') as HTMLInputElement | null;
+  const masterOut = document.getElementById('master-volume-out');
+  const timerDisplay = document.getElementById('timer-display');
+  const presetBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-preset]')];
+  const timerBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-timer]')];
+  const channelSliders = new Map<NoiseKind, HTMLInputElement>();
+  const channelOuts = new Map<NoiseKind, HTMLElement>();
+
+  for (const kind of NOISE_KINDS) {
+    const slider = document.getElementById(`slider-${kind}`) as HTMLInputElement | null;
+    const out = document.getElementById(`out-${kind}`);
+    if (slider) channelSliders.set(kind, slider);
+    if (out) channelOuts.set(kind, out);
+  }
+
+  let levels: NoiseLevels = { ...DEFAULT_LEVELS };
+  let masterVolume = DEFAULT_MASTER_VOLUME;
+  let muted = false;
+  let playing = false;
+  let selectedMinutes: TimerMinutes = 0;
+  let timerState: SessionTimerState = { durationMs: 0, endAtMs: null };
+  let timerFadeTriggered = false;
+  let tickInterval: number | null = null;
+  let stopTimeout: number | null = null;
+
+  let audioCtx: AudioContext | null = null;
+  let masterGainNode: GainNode | null = null;
+  const channelGainNodes = new Map<NoiseKind, GainNode>();
+  const sourceNodes: AudioBufferSourceNode[] = [];
+
+  function setStatus(text: string) {
+    if (statusEl) statusEl.textContent = text;
+  }
+
+  function updatePresetStyles(activeId: string | null) {
+    for (const btn of presetBtns) {
+      const active = btn.dataset.preset === activeId;
+      btn.className = active
+        ? 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors border-accent bg-accent text-accent-ink'
+        : 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors border-line bg-bg text-ink hover:bg-surface-2';
+    }
+  }
+
+  function updateTimerStyles() {
+    for (const btn of timerBtns) {
+      const active = Number(btn.dataset.timer) === selectedMinutes;
+      btn.className = active
+        ? 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors tnum border-accent bg-accent text-accent-ink'
+        : 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors tnum border-line bg-bg text-ink hover:bg-surface-2';
+    }
+  }
+
+  function syncOutputs() {
+    if (masterOut) masterOut.textContent = `${masterVolume}%`;
+    for (const kind of NOISE_KINDS) {
+      const slider = channelSliders.get(kind);
+      const out = channelOuts.get(kind);
+      if (slider) slider.value = String(levels[kind]);
+      if (out) out.textContent = `${levels[kind]}%`;
+    }
+    if (playBtn) playBtn.textContent = playing ? 'Pause' : 'Play';
+    if (muteBtn) {
+      muteBtn.textContent = muted ? 'Unmute' : 'Mute';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+    }
+  }
+
+  function applyChannelGains(rampSeconds = 0.08) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    for (const kind of NOISE_KINDS) {
+      const node = channelGainNodes.get(kind);
+      if (!node) continue;
+      const target = channelGain(levels[kind], masterVolume, muted);
+      node.gain.cancelScheduledValues(now);
+      node.gain.setTargetAtTime(target, now, Math.max(0.015, rampSeconds / 3));
+    }
+  }
+
+  function ensureAudioGraph(): boolean {
+    if (audioCtx && masterGainNode) return true;
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) {
+      setStatus('Web Audio API is not supported in this browser.');
+      return false;
+    }
+
+    audioCtx = new Ctor();
+    masterGainNode = audioCtx.createGain();
+    masterGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    masterGainNode.connect(audioCtx.destination);
+
+    const bufferSeconds = 4;
+    const frameCount = audioCtx.sampleRate * bufferSeconds;
+
+    for (const kind of NOISE_KINDS) {
+      const buffer = audioCtx.createBuffer(1, frameCount, audioCtx.sampleRate);
+      fillNoiseBuffer(kind, buffer.getChannelData(0));
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(channelGain(levels[kind], masterVolume, muted), audioCtx.currentTime);
+
+      if (kind === 'green') {
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = GREEN_FILTER_SPEC.type;
+        filter.frequency.setValueAtTime(GREEN_FILTER_SPEC.frequencyHz, audioCtx.currentTime);
+        filter.Q.setValueAtTime(GREEN_FILTER_SPEC.q, audioCtx.currentTime);
+
+        const comp = audioCtx.createGain();
+        comp.gain.setValueAtTime(GREEN_FILTER_SPEC.gainCompensation, audioCtx.currentTime);
+
+        source.connect(filter);
+        filter.connect(comp);
+        comp.connect(gain);
+      } else {
+        source.connect(gain);
+      }
+
+      gain.connect(masterGainNode);
+      source.start();
+      sourceNodes.push(source);
+      channelGainNodes.set(kind, gain);
+    }
+
+    return true;
+  }
+
+  function clearTimerLoop() {
+    if (tickInterval !== null) {
+      window.clearInterval(tickInterval);
+      tickInterval = null;
+    }
+    if (stopTimeout !== null) {
+      window.clearTimeout(stopTimeout);
+      stopTimeout = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    if (!timerDisplay) return;
+    if (selectedMinutes === 0) {
+      timerDisplay.textContent = 'Continuous';
+      return;
+    }
+    if (!playing || timerState.endAtMs === null) {
+      timerDisplay.textContent = formatCountdown(selectedMinutes * 60_000);
+      return;
+    }
+    timerDisplay.textContent = formatCountdown(getRemainingMs(timerState, Date.now()));
+  }
+
+  async function startPlayback() {
+    if (!ensureAudioGraph() || !audioCtx || !masterGainNode) return;
+    if (stopTimeout !== null) {
+      window.clearTimeout(stopTimeout);
+      stopTimeout = null;
+    }
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+    masterGainNode.gain.cancelScheduledValues(now);
+    masterGainNode.gain.setValueAtTime(masterGainNode.gain.value, now);
+    masterGainNode.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
+    applyChannelGains(0.05);
+
+    playing = true;
+    timerFadeTriggered = false;
+    timerState = createSessionTimer(selectedMinutes, Date.now());
+    syncOutputs();
+    updateTimerDisplay();
+    setStatus(
+      selectedMinutes > 0
+        ? `Playing locally. Auto fade-out in ${selectedMinutes} minutes.`
+        : 'Playing locally in your browser.',
+    );
+
+    clearTimerLoop();
+    if (selectedMinutes > 0) {
+      tickInterval = window.setInterval(() => {
+        const nowMs = Date.now();
+        updateTimerDisplay();
+        if (!timerFadeTriggered && shouldStartTimerFade(timerState, nowMs) && audioCtx && masterGainNode) {
+          timerFadeTriggered = true;
+          const remainingSec = Math.max(0.2, getRemainingMs(timerState, nowMs) / 1000);
+          const ctxNow = audioCtx.currentTime;
+          masterGainNode.gain.cancelScheduledValues(ctxNow);
+          masterGainNode.gain.setValueAtTime(masterGainNode.gain.value, ctxNow);
+          masterGainNode.gain.linearRampToValueAtTime(0, ctxNow + Math.min(TIMER_FADE_SECONDS, remainingSec));
+          setStatus('Fading out gently…');
+        }
+        if (isTimerExpired(timerState, nowMs)) {
+          stopPlayback('Session complete — time to rest your eyes.', true);
+        }
+      }, 250);
+    }
+  }
+
+  function stopPlayback(message = 'Paused.', immediate = false) {
+    clearTimerLoop();
+    playing = false;
+    timerFadeTriggered = false;
+    timerState = { durationMs: selectedMinutes * 60_000, endAtMs: null };
+    syncOutputs();
+    updateTimerDisplay();
+    setStatus(message);
+
+    if (!audioCtx || !masterGainNode) return;
+    const now = audioCtx.currentTime;
+    const fadeSec = immediate ? 0.05 : FADE_OUT_SECONDS;
+    masterGainNode.gain.cancelScheduledValues(now);
+    masterGainNode.gain.setValueAtTime(masterGainNode.gain.value, now);
+    masterGainNode.gain.linearRampToValueAtTime(0, now + fadeSec);
+
+    stopTimeout = window.setTimeout(() => {
+      if (!playing && audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
+    }, Math.ceil((fadeSec + 0.08) * 1000));
+  }
+
+  playBtn?.addEventListener('click', () => {
+    if (playing) stopPlayback();
+    else startPlayback();
+  });
+
+  muteBtn?.addEventListener('click', () => {
+    muted = !muted;
+    syncOutputs();
+    applyChannelGains();
+  });
+
+  masterSlider?.addEventListener('input', () => {
+    masterVolume = clampPct(Number(masterSlider.value));
+    syncOutputs();
+    applyChannelGains();
+  });
+
+  for (const kind of NOISE_KINDS) {
+    const slider = channelSliders.get(kind);
+    slider?.addEventListener('input', () => {
+      levels[kind] = clampPct(Number(slider.value));
+      updatePresetStyles(null);
+      syncOutputs();
+      applyChannelGains();
+    });
+  }
+
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      const preset = NOISE_PRESETS.find((p) => p.id === btn.dataset.preset);
+      if (!preset) return;
+      levels = { ...preset.levels };
+      updatePresetStyles(preset.id);
+      syncOutputs();
+      applyChannelGains();
+    });
+  }
+
+  for (const btn of timerBtns) {
+    btn.addEventListener('click', () => {
+      selectedMinutes = Number(btn.dataset.timer) as TimerMinutes;
+      updateTimerStyles();
+      if (playing) {
+        startPlayback();
+      } else {
+        updateTimerDisplay();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space') return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    e.preventDefault();
+    if (playing) stopPlayback();
+    else startPlayback();
+  });
+
+  window.addEventListener('beforeunload', () => {
+    clearTimerLoop();
+    for (const s of sourceNodes) {
+      try { s.stop(); } catch {}
+    }
+    audioCtx?.close().catch(() => {});
+  });
+
+  syncOutputs();
+  updateTimerStyles();
+  updateTimerDisplay();
+</script>

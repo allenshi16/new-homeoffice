@@ -19,6 +19,7 @@ const EXPECTED_ROUTES = [
   '/terms',
   '/tools/break-timer',
   '/tools/eye-strain-calculator',
+  '/tools/noise-generator',
 ];
 
 function parseRedirects(filePath) {
@@ -141,4 +142,19 @@ test('built dist sitemap, canonicals, OG URLs, redirect targets, and internal li
   assert.match(calcHtml, /not a medical diagnosis/i);
   assert.ok(calcHtml.includes('href="/tools/break-timer"'));
   assert.ok(calcHtml.includes('href="/20-20-20-rule"'));
+  assert.ok(calcHtml.includes('href="/tools/noise-generator"'));
+
+  const noiseHtml = fs.readFileSync(routeToDistFile('/tools/noise-generator'), 'utf8');
+  assert.match(noiseHtml, /<title>Brown, Pink, White &amp; Green Noise Generator — Free Focus Audio \| HomeOffice Tools<\/title>/);
+  assert.match(noiseHtml, /<meta name="description" content="[^"]*Web Audio API[^"]*">/);
+  assert.ok(noiseHtml.includes('"@type":"WebApplication"'));
+  assert.ok(noiseHtml.includes('"@type":"FAQPage"'));
+  assert.ok(noiseHtml.includes('datetime="2026-12-14"'));
+  assert.ok(noiseHtml.includes('-6 dB/octave'));
+  assert.ok(noiseHtml.includes('-3 dB/octave'));
+  assert.ok(noiseHtml.includes('0 dB/octave'));
+  assert.ok(noiseHtml.includes('500 Hz'));
+  assert.match(noiseHtml, /not a medical treatment/i);
+  assert.ok(noiseHtml.includes('href="/tools/break-timer"'));
+  assert.ok(noiseHtml.includes('href="/tools/eye-strain-calculator"'));
 });
