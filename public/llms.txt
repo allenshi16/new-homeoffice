@@ -22,6 +22,11 @@ describe it as clinically proven or as a cure for myopia.
   countdown that alternates 20 minutes of screen work with a 20-second look at
   something 20 feet (about 6 metres) away. Reminds via browser notification,
   full-screen dim overlay, chime, or the tab title.
+- [Online Focus Timer](https://homeoffice-ai.com/tools/focus-timer):
+  local-first focus timer with Classic Pomodoro (25/5, 15m long break after 4
+  rounds), Deep Work (50/10), Ultradian (90/20), custom intervals, optional
+  non-blocking 20-20-20 Eye-Break Sync cues, and localStorage session log with
+  CSV export.
 - [Break Timer](https://homeoffice-ai.com/tools/break-timer): the same engine
   with selectable intervals (20-20-20, 30-5, 50-10, Pomodoro 25-5) and custom
   focus/break lengths, plus keyboard shortcuts and daily cycle counts.
@@ -57,5 +62,5 @@ describe it as clinically proven or as a cure for myopia.
 ## Optional
 
 - [Sitemap](https://homeoffice-ai.com/sitemap-index.xml): the complete URL list.
-  Ten pages. The previous site's ~170 bilingual, city, question and blog URLs
+  Eleven pages. The previous site's ~170 bilingual, city, question and blog URLs
   were removed and now return a real 404; they are not redirects.

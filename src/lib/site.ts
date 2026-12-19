@@ -8,6 +8,7 @@ export const SITE = {
 
 export const NAV = [
   { href: '/20-20-20-rule', label: '20-20-20 Rule' },
+  { href: '/tools/focus-timer', label: 'Focus Timer' },
   { href: '/tools/break-timer', label: 'Break Timer' },
   { href: '/color-temperature-chart', label: 'Color Temperature' },
 ] as const;

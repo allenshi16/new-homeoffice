@@ -1,0 +1,762 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqJsonLd } from '../../lib/faq';
+import { SITE } from '../../lib/site';
+import {
+  DEFAULT_CUSTOM_TIMING,
+  DEFAULT_FOCUS_SETTINGS,
+  FOCUS_PRESETS,
+  FOCUS_STORAGE_KEYS,
+  RHYTHM_COMPARISON,
+} from '../../lib/focus-timer';
+
+const title = 'Online Focus Timer — Pomodoro, Deep Work & 20-20-20 Eye-Break Sync';
+const description =
+  'Free local-first online focus timer with Pomodoro (25/5), Deep Work (50/10), Ultradian (90/20) and custom intervals, optional 20-20-20 eye-break cues, local session log and CSV export. No sign-up.';
+const updated = '2026-12-19';
+
+const faqs = [
+  {
+    q: 'How is this Focus Timer different from the Break Timer on this site?',
+    a: 'The Focus Timer is built around work sessions — Pomodoro (25/5 with a 15-minute long break after 4 rounds), Deep Work (50/10), Ultradian (90/20), task labels, and a persistent session log with CSV export. The Break Timer focuses on recurring eye-rest reminders starting from the 20-20-20 rule.',
+  },
+  {
+    q: 'What does 20-20-20 Eye-Break Sync do during a focus block?',
+    a: 'When enabled, it displays a gentle 20-second cue every 20 minutes of a focus session reminding you to look 20 feet away and blink — without pausing or resetting your main focus countdown. It skips the final minute of a block so it never collides with your session end.',
+  },
+  {
+    q: 'Where is my focus session log stored?',
+    a: 'Everything stays in your browser’s localStorage under ho.focus.settings and ho.focus.log. There is no account, no cloud sync, and nothing is sent to a server. You can export your log to CSV or clear it anytime.',
+  },
+  {
+    q: 'Does the timer stay accurate if I switch tabs?',
+    a: 'Yes for the countdown itself: remaining time is computed from a fixed end timestamp rather than counting ticks. However, browsers throttle background tabs and mobile devices can suspend pages when locked, so the chime or cue can arrive late if the tab is hidden.',
+  },
+  {
+    q: 'Can I pair the focus timer with background noise?',
+    a: 'Yes. Open our Focus Noise Generator in another tab to mix brown, pink, white or green noise locally in your browser while this timer tracks your focus blocks and logs completed sessions.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Online Focus Timer',
+    url: `${SITE.origin}/tools/focus-timer`,
+    description,
+    dateModified: updated,
+    applicationCategory: 'ProductivityApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript for live countdown and Web Audio API for chimes.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Focus Timer', item: `${SITE.origin}/tools/focus-timer` },
+    ],
+  },
+  faqJsonLd(faqs),
+];
+---
+
+<Base title={title} description={description} path="/tools/focus-timer" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 sm:px-6 pt-10 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href="/" class="hover:text-accent">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-ink" aria-current="page">Focus Timer</li>
+      </ol>
+    </nav>
+
+    <div class="mt-5 max-w-content">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Online Focus Timer
+      </h1>
+      <p class="mt-3 text-lg text-muted leading-relaxed">
+        A local-first focus timer for Pomodoro (25/5), Deep Work (50/10), Ultradian (90/20) and
+        custom blocks — with optional non-blocking 20-20-20 eye-break cues and CSV session logging.
+        No sign-up, nothing uploaded.
+      </p>
+      <p class="mt-3 text-sm text-muted">
+        Updated <time datetime={updated}>19 December 2026</time> &middot; 100% browser-local &middot; Keyboard shortcuts: <kbd>Space</kbd> Start/Pause, <kbd>R</kbd> Reset
+      </p>
+    </div>
+
+    <section class="mt-8 grid gap-6 lg:grid-cols-12 items-start" aria-labelledby="timer-heading">
+      <div class="card p-6 sm:p-8 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="timer-heading" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            Preset rhythm
+          </h2>
+          <span id="round-indicator" class="tnum text-xs font-semibold text-muted">
+            Round 1 of 4
+          </span>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Focus presets">
+          {
+            FOCUS_PRESETS.map((preset, idx) => (
+              <button
+                type="button"
+                data-focus-preset={preset.id}
+                class:list={[
+                  'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
+                  idx === 0
+                    ? 'border-accent bg-accent text-accent-ink'
+                    : 'border-line bg-bg text-ink hover:bg-surface-2',
+                ]}
+              >
+                {preset.label} <span class="opacity-80 text-xs">({preset.badge})</span>
+              </button>
+            ))
+          }
+          <button
+            type="button"
+            data-focus-preset="custom"
+            class="rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-2 transition-colors"
+          >
+            Custom
+          </button>
+        </div>
+
+        <div id="custom-panel" class="mt-4 grid gap-3 sm:grid-cols-4 rounded-lg border border-line bg-surface-2 p-4" hidden>
+          <label class="text-xs font-semibold text-muted">
+            Focus (min)
+            <input
+              id="custom-focus"
+              type="number"
+              min="1"
+              max="180"
+              value={DEFAULT_CUSTOM_TIMING.focusMinutes}
+              class="mt-1 w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-sm text-ink tnum"
+            />
+          </label>
+          <label class="text-xs font-semibold text-muted">
+            Short break
+            <input
+              id="custom-short"
+              type="number"
+              min="1"
+              max="60"
+              value={DEFAULT_CUSTOM_TIMING.shortBreakMinutes}
+              class="mt-1 w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-sm text-ink tnum"
+            />
+          </label>
+          <label class="text-xs font-semibold text-muted">
+            Long break
+            <input
+              id="custom-long"
+              type="number"
+              min="1"
+              max="60"
+              value={DEFAULT_CUSTOM_TIMING.longBreakMinutes}
+              class="mt-1 w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-sm text-ink tnum"
+            />
+          </label>
+          <label class="text-xs font-semibold text-muted">
+            Long every N
+            <input
+              id="custom-rounds"
+              type="number"
+              min="2"
+              max="8"
+              value={DEFAULT_CUSTOM_TIMING.roundsUntilLongBreak}
+              class="mt-1 w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-sm text-ink tnum"
+            />
+          </label>
+        </div>
+
+        <div class="mt-5">
+          <label for="focus-task" class="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+            Current task (saved in local log)
+          </label>
+          <input
+            id="focus-task"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Draft Q4 roadmap, review pull requests..."
+            class="mt-1.5 w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted"
+          />
+        </div>
+
+        <div class="mt-6 rounded-xl border border-line bg-surface-2 p-6 text-center">
+          <p id="phase-badge" class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+            Focus
+          </p>
+          <p id="clock-display" class="mt-2 tnum text-6xl sm:text-7xl font-bold tracking-tight">
+            25:00
+          </p>
+          <p id="timer-status" class="mt-2 text-sm text-muted" role="status" aria-live="polite">
+            Ready. Press Start or Space to begin your focus block.
+          </p>
+
+          <div
+            id="eye-cue-banner"
+            class="mt-4 rounded-lg border border-accent bg-surface p-3.5 text-left flex flex-wrap items-center justify-between gap-3"
+            hidden
+          >
+            <div>
+              <p class="text-sm font-semibold text-accent">
+                20-20-20 Eye-Break Cue · <span id="eye-cue-clock" class="tnum">20s</span>
+              </p>
+              <p class="text-xs text-muted mt-0.5">
+                Look at something ~20 feet (6 m) away and blink slowly. Your focus clock keeps running.
+              </p>
+            </div>
+            <button type="button" id="eye-cue-dismiss" class="btn btn-ghost text-xs py-1.5 px-3">
+              Dismiss
+            </button>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="start-pause-btn" class="btn btn-primary min-w-[8rem]">
+              Start
+            </button>
+            <button type="button" id="reset-btn" class="btn btn-ghost">
+              Reset
+            </button>
+            <button type="button" id="skip-btn" class="btn btn-ghost">
+              Next Phase
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 border-t border-line pt-5">
+          <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+            <input
+              id="eye-sync-toggle"
+              type="checkbox"
+              checked={DEFAULT_FOCUS_SETTINGS.eyeBreakSync}
+              class="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+            />
+            <span>
+              <strong class="font-semibold">20-20-20 Eye-Break Sync</strong>
+              <span class="block text-xs text-muted mt-0.5">
+                Gentle 20s look-away cue every 20 min during focus without pausing your block.
+              </span>
+            </span>
+          </label>
+
+          <div class="space-y-2">
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input
+                id="sound-toggle"
+                type="checkbox"
+                checked={DEFAULT_FOCUS_SETTINGS.sound}
+                class="h-4 w-4 accent-[var(--accent)]"
+              />
+              <strong class="font-semibold">Local Web Audio chime</strong>
+            </label>
+            <div class="flex items-center gap-2.5">
+              <label for="chime-volume" class="text-xs text-muted shrink-0">Volume</label>
+              <input
+                id="chime-volume"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={DEFAULT_FOCUS_SETTINGS.volume}
+                class="w-full accent-[var(--accent)]"
+              />
+              <output id="chime-volume-out" for="chime-volume" class="tnum text-xs font-semibold text-muted w-9 text-right">
+                {DEFAULT_FOCUS_SETTINGS.volume}%
+              </output>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2.5 border-t border-line pt-4">
+          <a href="/tools/noise-generator" class="btn btn-ghost text-sm">Add Focus Noise (Brown/Pink/White)</a>
+          <a href="/tools/break-timer" class="btn btn-ghost text-sm">Pure 20-20-20 Break Timer</a>
+          <a href="/tools/eye-strain-calculator" class="btn btn-ghost text-sm">Check Eye-Strain Risk</a>
+        </div>
+      </div>
+
+      <div class="card p-6 sm:p-7 lg:col-span-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold tracking-tight">Local focus log</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="export-csv-btn" class="btn btn-ghost text-xs py-1.5 px-3">
+              Export CSV
+            </button>
+            <button type="button" id="clear-log-btn" class="btn btn-ghost text-xs py-1.5 px-3">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="rounded-lg border border-line bg-surface-2 p-3.5">
+            <p class="text-xs uppercase tracking-[0.1em] text-muted">Today’s blocks</p>
+            <p id="stat-today-blocks" class="mt-1 tnum text-2xl font-bold text-accent">0</p>
+          </div>
+          <div class="rounded-lg border border-line bg-surface-2 p-3.5">
+            <p class="text-xs uppercase tracking-[0.1em] text-muted">Today’s focus</p>
+            <p id="stat-today-minutes" class="mt-1 tnum text-2xl font-bold text-accent">0 min</p>
+          </div>
+        </div>
+
+        <div class="mt-4 max-h-80 overflow-y-auto border-t border-line pt-3">
+          <p id="log-empty" class="text-sm text-muted">
+            Completed focus blocks appear here automatically and stay in your browser’s localStorage.
+          </p>
+          <ul id="log-list" class="divide-y divide-line text-sm" hidden></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="mt-16 max-w-content prose">
+      <h2 id="rhythms">Choosing a focus rhythm (and protecting your eyes)</h2>
+      <p>
+        No single interval fits every task. Shorter Pomodoro blocks help beat procrastination on
+        fragmented work, while 50-minute or 90-minute blocks protect complex context. The trade-off
+        is that longer focus blocks make it easy to stare at a display without blinking for an hour.
+        Enabling <strong>20-20-20 Eye-Break Sync</strong> decouples quick 20-second distance glances
+        from your longer task timer.
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Rhythm</th>
+            <th scope="col">Work / Break</th>
+            <th scope="col">Best for</th>
+            <th scope="col">20-20-20 eye-break integration</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            RHYTHM_COMPARISON.map((row) => (
+              <tr>
+                <td data-label="Rhythm"><strong>{row.rhythm}</strong></td>
+                <td data-label="Work / Break" class="tnum">{row.workBreak}</td>
+                <td data-label="Best for">{row.bestFor}</td>
+                <td data-label="20-20-20 eye-break integration">{row.eyeBreakFit}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <h2 id="workflow">Building a calm remote-work loop</h2>
+      <ol>
+        <li>
+          <strong>Pick a block length and name one task.</strong> Writing down the single outcome for
+          the next 25 or 50 minutes keeps context switching down and makes your CSV log useful at
+          the end of the week.
+        </li>
+        <li>
+          <strong>Optional sound masking:</strong> If office chatter or traffic breaks concentration,
+          open our <a href="/tools/noise-generator">Focus Noise Generator</a> in a second tab for
+          local brown, pink, white or green noise with zero audio downloads.
+        </li>
+        <li>
+          <strong>Protect your eyes without breaking flow:</strong> Keep
+          <strong>20-20-20 Eye-Break Sync</strong> enabled during 50/10 or 90/20 blocks, or use our
+          dedicated <a href="/tools/break-timer">Break Timer</a> if you only want visual break
+          reminders. You can also audit your desk setup with the
+          <a href="/tools/eye-strain-calculator">Eye-Strain Risk Calculator</a> and read our
+          <a href="/20-20-20-rule">20-20-20 rule guide</a>.
+        </li>
+      </ol>
+
+      <h2 id="privacy">Local-first storage &amp; limitations</h2>
+      <ul>
+        <li>
+          <strong>Zero account, zero upload:</strong> Settings are saved in
+          <code>{FOCUS_STORAGE_KEYS.settings}</code> and completed focus blocks in
+          <code>{FOCUS_STORAGE_KEYS.log}</code> inside your browser’s <code>localStorage</code>.
+          Clearing site data deletes them immediately. See our <a href="/cookies">Cookies &amp; Local Storage</a> page for the full list.
+        </li>
+        <li>
+          <strong>Background tab throttling:</strong> Remaining time is calculated from a fixed end
+          timestamp so the clock does not drift, but hidden tabs and locked mobile screens can delay
+          audio chimes and visual cues. Keep the tab visible on desktop for the most reliable alerts.
+        </li>
+        <li>
+          <strong>General productivity &amp; wellness utility:</strong> This timer is a focus and
+          habit tool, not a medical device. Persistent eye strain or headaches warrant a professional
+          eye exam.
+        </li>
+      </ul>
+    </div>
+
+    <div class="max-w-content">
+      <Faq items={faqs} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import {
+    EYE_BREAK_DURATION_MS,
+    checkEyeBreakCue,
+    createLogEntry,
+    formatClock,
+    formatLogCsv,
+    formatTabTitle,
+    loadFocusLog,
+    loadFocusSettings,
+    localDateKey,
+    nextPhaseTransition,
+    phaseDurationMs,
+    phaseLabel,
+    presetModeLabel,
+    resolveTiming,
+    sanitizeTiming,
+    saveFocusLog,
+    saveFocusSettings,
+    summarizeLog,
+    type FocusLogEntry,
+    type FocusPhase,
+    type FocusPresetId,
+    type FocusSettings,
+    type FocusStatus,
+  } from '../../lib/focus-timer';
+
+  const baseTitle = document.title;
+  const presetBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-focus-preset]')];
+  const customPanel = document.getElementById('custom-panel');
+  const customFocusEl = document.getElementById('custom-focus') as HTMLInputElement | null;
+  const customShortEl = document.getElementById('custom-short') as HTMLInputElement | null;
+  const customLongEl = document.getElementById('custom-long') as HTMLInputElement | null;
+  const customRoundsEl = document.getElementById('custom-rounds') as HTMLInputElement | null;
+  const taskInput = document.getElementById('focus-task') as HTMLInputElement | null;
+  const roundIndicator = document.getElementById('round-indicator');
+  const phaseBadge = document.getElementById('phase-badge');
+  const clockDisplay = document.getElementById('clock-display');
+  const statusEl = document.getElementById('timer-status');
+  const startPauseBtn = document.getElementById('start-pause-btn') as HTMLButtonElement | null;
+  const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement | null;
+  const skipBtn = document.getElementById('skip-btn') as HTMLButtonElement | null;
+  const eyeSyncToggle = document.getElementById('eye-sync-toggle') as HTMLInputElement | null;
+  const soundToggle = document.getElementById('sound-toggle') as HTMLInputElement | null;
+  const volumeSlider = document.getElementById('chime-volume') as HTMLInputElement | null;
+  const volumeOut = document.getElementById('chime-volume-out');
+  const eyeBanner = document.getElementById('eye-cue-banner');
+  const eyeCueClock = document.getElementById('eye-cue-clock');
+  const eyeCueDismiss = document.getElementById('eye-cue-dismiss') as HTMLButtonElement | null;
+  const statTodayBlocks = document.getElementById('stat-today-blocks');
+  const statTodayMinutes = document.getElementById('stat-today-minutes');
+  const logEmpty = document.getElementById('log-empty');
+  const logList = document.getElementById('log-list');
+  const exportCsvBtn = document.getElementById('export-csv-btn') as HTMLButtonElement | null;
+  const clearLogBtn = document.getElementById('clear-log-btn') as HTMLButtonElement | null;
+
+  const storage = typeof window !== 'undefined' ? window.localStorage : null;
+  let settings: FocusSettings = loadFocusSettings(storage);
+  let logEntries: FocusLogEntry[] = loadFocusLog(storage);
+
+  let phase: FocusPhase = 'focus';
+  let status: FocusStatus = 'idle';
+  let completedFocusRounds = 0;
+  let totalPhaseMs = phaseDurationMs(phase, resolveTiming(settings));
+  let remainingMs = totalPhaseMs;
+  let endAtMs: number | null = null;
+  let lastEyeCueIndex = 0;
+  let eyeCueEndAtMs: number | null = null;
+  let tickTimer: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function ensureAudio() {
+    if (typeof window === 'undefined') return;
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    if (!audioCtx) audioCtx = new Ctor();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+  }
+
+  function playTone(notes: Array<[number, number, number]>) {
+    if (!settings.sound || settings.volume <= 0 || !audioCtx) return;
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    const volScale = (settings.volume / 100) * 0.16;
+    for (const [freq, offset, dur] of notes) {
+      const t0 = audioCtx.currentTime + offset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volScale), t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
+    }
+  }
+
+  function updatePresetButtons() {
+    for (const btn of presetBtns) {
+      const active = btn.dataset.focusPreset === settings.presetId;
+      btn.className = active
+        ? 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors border-accent bg-accent text-accent-ink'
+        : 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors border-line bg-bg text-ink hover:bg-surface-2';
+    }
+    if (customPanel) customPanel.hidden = settings.presetId !== 'custom';
+  }
+
+  function renderLog() {
+    const summary = summarizeLog(logEntries, localDateKey());
+    if (statTodayBlocks) statTodayBlocks.textContent = String(summary.sessionsToday);
+    if (statTodayMinutes) statTodayMinutes.textContent = `${summary.minutesToday} min`;
+    if (exportCsvBtn) exportCsvBtn.disabled = logEntries.length === 0;
+    if (clearLogBtn) clearLogBtn.disabled = logEntries.length === 0;
+
+    if (!logEmpty || !logList) return;
+    if (logEntries.length === 0) {
+      logEmpty.hidden = false;
+      logList.hidden = true;
+      logList.replaceChildren();
+      return;
+    }
+    logEmpty.hidden = true;
+    logList.hidden = false;
+    logList.replaceChildren(
+      ...logEntries.slice(0, 50).map((entry) => {
+        const li = document.createElement('li');
+        li.className = 'py-2.5 flex items-baseline justify-between gap-3';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0';
+        const task = document.createElement('p');
+        task.className = 'font-medium truncate';
+        task.textContent = entry.task;
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-muted';
+        meta.textContent = `${entry.date} · ${entry.mode}`;
+        left.append(task, meta);
+
+        const right = document.createElement('span');
+        right.className = 'tnum text-xs font-semibold text-accent shrink-0';
+        right.textContent = `${entry.minutes} min`;
+
+        li.append(left, right);
+        return li;
+      }),
+    );
+  }
+
+  function renderClock() {
+    const timing = resolveTiming(settings);
+    const currentRound = (completedFocusRounds % timing.roundsUntilLongBreak) + 1;
+    if (roundIndicator) {
+      roundIndicator.textContent = `Round ${currentRound} of ${timing.roundsUntilLongBreak}`;
+    }
+    if (phaseBadge) phaseBadge.textContent = phaseLabel(phase);
+    if (clockDisplay) clockDisplay.textContent = formatClock(remainingMs);
+    if (startPauseBtn) {
+      startPauseBtn.textContent = status === 'running' ? 'Pause' : status === 'paused' ? 'Resume' : 'Start';
+    }
+    document.title = formatTabTitle(status, phase, remainingMs, baseTitle);
+
+    if (eyeBanner && eyeCueClock) {
+      if (eyeCueEndAtMs !== null && Date.now() < eyeCueEndAtMs) {
+        eyeBanner.hidden = false;
+        const cueSec = Math.max(1, Math.ceil((eyeCueEndAtMs - Date.now()) / 1000));
+        eyeCueClock.textContent = `${cueSec}s`;
+      } else {
+        eyeCueEndAtMs = null;
+        eyeBanner.hidden = true;
+      }
+    }
+  }
+
+  function stopTicker() {
+    if (tickTimer !== null) {
+      window.clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function completeCurrentPhase(recordIfFocus: boolean) {
+    stopTicker();
+    const timing = resolveTiming(settings);
+    if (recordIfFocus && phase === 'focus') {
+      const entry = createLogEntry({
+        task: taskInput?.value ?? '',
+        mode: presetModeLabel(settings),
+        minutes: timing.focusMinutes,
+      });
+      logEntries = [entry, ...logEntries].slice(0, 500);
+      saveFocusLog(storage, logEntries);
+      renderLog();
+      playTone([[660, 0, 0.2], [880, 0.16, 0.25], [1174, 0.34, 0.35]]);
+    } else if (recordIfFocus) {
+      playTone([[523, 0, 0.2], [659, 0.18, 0.28]]);
+    }
+
+    const transition = nextPhaseTransition(phase, completedFocusRounds, timing);
+    phase = transition.nextPhase;
+    completedFocusRounds = transition.completedFocusRounds;
+    status = 'idle';
+    endAtMs = null;
+    lastEyeCueIndex = 0;
+    eyeCueEndAtMs = null;
+    totalPhaseMs = phaseDurationMs(phase, timing);
+    remainingMs = totalPhaseMs;
+    if (statusEl) {
+      statusEl.textContent = `${phaseLabel(phase)} ready (${Math.round(totalPhaseMs / 60_000)} min). Press Start when ready.`;
+    }
+    renderClock();
+  }
+
+  function tick() {
+    if (status !== 'running' || endAtMs === null) return;
+    const now = Date.now();
+    remainingMs = Math.max(0, endAtMs - now);
+
+    const elapsedMs = Math.max(0, totalPhaseMs - remainingMs);
+    const cue = checkEyeBreakCue(phase, settings.eyeBreakSync, elapsedMs, remainingMs, lastEyeCueIndex);
+    if (cue !== null) {
+      lastEyeCueIndex = cue;
+      eyeCueEndAtMs = now + EYE_BREAK_DURATION_MS;
+      playTone([[587, 0, 0.18], [880, 0.14, 0.22]]);
+    }
+
+    if (remainingMs <= 0) {
+      completeCurrentPhase(true);
+      return;
+    }
+    renderClock();
+  }
+
+  function startOrPause() {
+    ensureAudio();
+    if (status === 'running') {
+      stopTicker();
+      if (endAtMs !== null) remainingMs = Math.max(0, endAtMs - Date.now());
+      endAtMs = null;
+      status = 'paused';
+      if (statusEl) statusEl.textContent = 'Paused. Press Resume or Space to continue.';
+      renderClock();
+      return;
+    }
+
+    status = 'running';
+    endAtMs = Date.now() + remainingMs;
+    if (statusEl) statusEl.textContent = `${phaseLabel(phase)} in progress.`;
+    stopTicker();
+    tickTimer = window.setInterval(tick, 250);
+    renderClock();
+  }
+
+  function resetCurrentPhase() {
+    stopTicker();
+    status = 'idle';
+    endAtMs = null;
+    lastEyeCueIndex = 0;
+    eyeCueEndAtMs = null;
+    totalPhaseMs = phaseDurationMs(phase, resolveTiming(settings));
+    remainingMs = totalPhaseMs;
+    if (statusEl) statusEl.textContent = `Reset ${phaseLabel(phase).toLowerCase()} block.`;
+    renderClock();
+  }
+
+  function syncSettingsFromInputs() {
+    settings = {
+      ...settings,
+      custom: sanitizeTiming({
+        focusMinutes: Number(customFocusEl?.value),
+        shortBreakMinutes: Number(customShortEl?.value),
+        longBreakMinutes: Number(customLongEl?.value),
+        roundsUntilLongBreak: Number(customRoundsEl?.value),
+      }),
+      eyeBreakSync: eyeSyncToggle?.checked ?? settings.eyeBreakSync,
+      sound: soundToggle?.checked ?? settings.sound,
+      volume: Number(volumeSlider?.value ?? settings.volume),
+    };
+    saveFocusSettings(storage, settings);
+    if (volumeOut) volumeOut.textContent = `${settings.volume}%`;
+  }
+
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      settings = { ...settings, presetId: btn.dataset.focusPreset as FocusPresetId };
+      saveFocusSettings(storage, settings);
+      updatePresetButtons();
+      phase = 'focus';
+      completedFocusRounds = 0;
+      resetCurrentPhase();
+    });
+  }
+
+  for (const input of [customFocusEl, customShortEl, customLongEl, customRoundsEl]) {
+    input?.addEventListener('change', () => {
+      syncSettingsFromInputs();
+      if (settings.presetId === 'custom' && status === 'idle') {
+        resetCurrentPhase();
+      }
+    });
+  }
+
+  eyeSyncToggle?.addEventListener('change', syncSettingsFromInputs);
+  soundToggle?.addEventListener('change', () => {
+    ensureAudio();
+    syncSettingsFromInputs();
+  });
+  volumeSlider?.addEventListener('input', syncSettingsFromInputs);
+
+  startPauseBtn?.addEventListener('click', startOrPause);
+  resetBtn?.addEventListener('click', resetCurrentPhase);
+  skipBtn?.addEventListener('click', () => completeCurrentPhase(false));
+  eyeCueDismiss?.addEventListener('click', () => {
+    eyeCueEndAtMs = null;
+    renderClock();
+  });
+
+  exportCsvBtn?.addEventListener('click', () => {
+    if (logEntries.length === 0) return;
+    const csv = formatLogCsv(logEntries);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `focus-log-${localDateKey()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  clearLogBtn?.addEventListener('click', () => {
+    if (logEntries.length === 0) return;
+    logEntries = [];
+    saveFocusLog(storage, logEntries);
+    renderLog();
+    if (statusEl) statusEl.textContent = 'Local focus log cleared.';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      startOrPause();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      resetCurrentPhase();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') tick();
+  });
+
+  // Hydrate controls from saved settings
+  if (customFocusEl) customFocusEl.value = String(settings.custom.focusMinutes);
+  if (customShortEl) customShortEl.value = String(settings.custom.shortBreakMinutes);
+  if (customLongEl) customLongEl.value = String(settings.custom.longBreakMinutes);
+  if (customRoundsEl) customRoundsEl.value = String(settings.custom.roundsUntilLongBreak);
+  if (eyeSyncToggle) eyeSyncToggle.checked = settings.eyeBreakSync;
+  if (soundToggle) soundToggle.checked = settings.sound;
+  if (volumeSlider) volumeSlider.value = String(settings.volume);
+  if (volumeOut) volumeOut.textContent = `${settings.volume}%`;
+
+  updatePresetButtons();
+  renderLog();
+  renderClock();
+</script>

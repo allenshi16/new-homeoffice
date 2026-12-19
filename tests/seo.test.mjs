@@ -19,6 +19,7 @@ const EXPECTED_ROUTES = [
   '/terms',
   '/tools/break-timer',
   '/tools/eye-strain-calculator',
+  '/tools/focus-timer',
   '/tools/noise-generator',
 ];
 
@@ -157,4 +158,20 @@ test('built dist sitemap, canonicals, OG URLs, redirect targets, and internal li
   assert.match(noiseHtml, /not a medical treatment/i);
   assert.ok(noiseHtml.includes('href="/tools/break-timer"'));
   assert.ok(noiseHtml.includes('href="/tools/eye-strain-calculator"'));
+  assert.ok(noiseHtml.includes('href="/tools/focus-timer"'));
+
+  const focusHtml = fs.readFileSync(routeToDistFile('/tools/focus-timer'), 'utf8');
+  assert.match(focusHtml, /<title>Online Focus Timer — Pomodoro, Deep Work &amp; 20-20-20 Eye-Break Sync \| HomeOffice Tools<\/title>/);
+  assert.match(focusHtml, /<meta name="description" content="[^"]*Pomodoro[^"]*CSV export[^"]*">/);
+  assert.ok(focusHtml.includes('"@type":"WebApplication"'));
+  assert.ok(focusHtml.includes('"@type":"FAQPage"'));
+  assert.ok(focusHtml.includes('"@type":"BreadcrumbList"'));
+  assert.ok(focusHtml.includes('datetime="2026-12-19"'));
+  assert.ok(focusHtml.includes('25 / 5'));
+  assert.ok(focusHtml.includes('50 / 10'));
+  assert.ok(focusHtml.includes('52 / 17'));
+  assert.ok(focusHtml.includes('90 / 20'));
+  assert.ok(focusHtml.includes('href="/tools/noise-generator"'));
+  assert.ok(focusHtml.includes('href="/tools/break-timer"'));
+  assert.ok(focusHtml.includes('href="/tools/eye-strain-calculator"'));
 });
